@@ -558,6 +558,9 @@ def git_commit_push() -> None:
         print("No calendar changes to commit.")
         return
     run(["git", "commit", "-m", "Update Suunto run distances"], cwd=REPO)
+    # Other calendar updates can land while Suunto data is being fetched.
+    # Rebase the generated commit before publishing rather than failing the run.
+    run(["git", "pull", "--rebase", "origin", "main"], cwd=REPO)
     run(["git", "push"], cwd=REPO)
 
 
