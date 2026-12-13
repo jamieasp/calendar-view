@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T14:57:57.828431+00:00",
+  "generatedAt": "2026-12-13T07:00:56.835964+00:00",
   "start": "2025-11-01",
   "eventMarkers": [
     {
@@ -1665,10 +1665,10 @@
         },
         {
           "date": "2026-12-12",
-          "value": 62.0
+          "value": 61.0
         }
       ],
-      "latestPercentile": 29.5
+      "latestPercentile": 41.1
     },
     {
       "kind": "HRV",
@@ -4813,10 +4813,10 @@
         },
         {
           "date": "2026-12-12",
-          "value": 1.5578
+          "value": 1.5327
         }
       ],
-      "latestPercentile": 51.4
+      "latestPercentile": 56.6
     },
     {
       "kind": "Breathing",
