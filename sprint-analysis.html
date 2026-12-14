@@ -1,0 +1,844 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Sprint Mechanics Breakdown</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --subtle: #f0f2f5;
+      --border: #e2e6ec;
+      --ink: #111827;
+      --muted: #526071;
+      --primary: #2563eb;
+      --primary-ink: #ffffff;
+      --success: #16a34a;
+      --warning: #d97706;
+      --c-right: #d97706;
+      --c-left: #16a34a;
+      --c-flight: #2563eb;
+      --radius: 16px;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px rgba(15, 23, 42, 0.04);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0c1017;
+        --card: #151b24;
+        --subtle: #1c2430;
+        --border: #263142;
+        --ink: #f1f5f9;
+        --muted: #9aa7b8;
+        --primary: #3b82f6;
+        --primary-ink: #ffffff;
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --c-right: #f59e0b;
+        --c-left: #22c55e;
+        --c-flight: #3b82f6;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 28px rgba(0, 0, 0, 0.25);
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg: #0c1017;
+      --card: #151b24;
+      --subtle: #1c2430;
+      --border: #263142;
+      --ink: #f1f5f9;
+      --muted: #9aa7b8;
+      --primary: #3b82f6;
+      --primary-ink: #ffffff;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --c-right: #f59e0b;
+      --c-left: #22c55e;
+      --c-flight: #3b82f6;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 28px rgba(0, 0, 0, 0.25);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 24px 16px 56px; display: grid; gap: 28px; }
+    @media (min-width: 640px) { .wrap { padding: 36px 24px 64px; gap: 34px; } }
+
+    .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-size: 12px;
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--card); color: var(--ink);
+      cursor: pointer; transition: opacity .15s, border-color .15s;
+    }
+    .btn:hover { border-color: var(--primary); }
+    .btn-primary { background: var(--primary); color: var(--primary-ink); border-color: transparent; }
+    .btn-primary:hover { opacity: 0.92; border-color: transparent; }
+    select.btn { padding-right: 8px; }
+
+    h1 { margin: 12px 0 8px; font-size: clamp(24px, 4vw, 34px); line-height: 1.15; letter-spacing: -0.025em; }
+    h2 { margin: 0 0 4px; font-size: 20px; line-height: 1.25; letter-spacing: -0.015em; }
+    h3 { margin: 0; font-size: 16px; line-height: 1.3; }
+    .lead { margin: 0; color: var(--muted); font-size: 15px; max-width: 760px; }
+    .lead strong { color: var(--ink); }
+    .sub { margin: 0; color: var(--muted); font-size: 13px; }
+
+    .kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+    @media (min-width: 820px) { .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .kpi {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px 16px; box-shadow: var(--shadow); display: grid; gap: 4px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); }
+    .kpi-val { font-size: 20px; font-weight: 700; }
+    .kpi-note { font-size: 12px; color: var(--muted); }
+    .text-warn { color: var(--warning); }
+    .text-ok { color: var(--success); }
+
+    .panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      box-shadow: var(--shadow); overflow: hidden;
+    }
+    .panel-head {
+      padding: 16px 20px; border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    /* Scrubber */
+    .scrubber-grid { display: grid; grid-template-columns: 1fr; }
+    @media (min-width: 860px) { .scrubber-grid { grid-template-columns: 7fr 5fr; } }
+    .viewport {
+      position: relative; background: var(--subtle);
+      display: flex; align-items: center; justify-content: center;
+      min-height: 280px; border-bottom: 1px solid var(--border);
+    }
+    @media (min-width: 860px) { .viewport { border-bottom: 0; border-right: 1px solid var(--border); } }
+    .viewport img { width: 100%; max-height: 460px; object-fit: contain; display: block; }
+    .badge-row { position: absolute; top: 12px; left: 12px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .photo-badge {
+      padding: 4px 9px; border-radius: 7px; font-size: 12px; font-weight: 600;
+      background: rgba(12, 16, 23, 0.8); color: #f8fafc; backdrop-filter: blur(6px);
+    }
+    .photo-badge.right { background: rgba(217, 119, 6, 0.92); color: #fff; }
+    .photo-badge.left { background: rgba(22, 163, 74, 0.92); color: #fff; }
+    .photo-badge.flight { background: rgba(37, 99, 235, 0.92); color: #fff; }
+    .frame-counter { position: absolute; bottom: 12px; right: 12px; }
+
+    .scrubber-side { padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
+    .range-wrap { display: grid; gap: 8px; }
+    .range-top { display: flex; justify-content: space-between; font-size: 12px; }
+    input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; margin: 0; }
+    .seg-bar { display: flex; width: 100%; height: 14px; border-radius: 6px; overflow: hidden; gap: 1px; background: var(--border); }
+    .seg { flex: 1; border: 0; padding: 0; cursor: pointer; transition: opacity .12s, transform .12s; }
+    .seg:hover { transform: scaleY(1.2); }
+    .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--muted); }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+    .callout {
+      padding: 13px 14px; border-radius: 12px; background: var(--subtle);
+      border: 1px solid var(--border); display: grid; gap: 5px;
+    }
+    .eyebrow { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .callout p { margin: 0; font-size: 13.5px; color: var(--ink); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      padding: 5px 9px; border-radius: 8px; font-size: 12px;
+      background: var(--subtle); border: 1px solid var(--border); color: var(--ink);
+      cursor: pointer; transition: border-color .15s;
+    }
+    .chip:hover, .chip.active { border-color: var(--primary); font-weight: 600; }
+
+    /* Priorities */
+    .sec-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
+    .filters { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .stack { display: grid; gap: 16px; }
+    .priority-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px 20px; box-shadow: var(--shadow); display: grid; gap: 16px;
+    }
+    .p-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .p-title { display: flex; align-items: center; gap: 10px; }
+    .rank {
+      width: 28px; height: 28px; border-radius: 999px; background: var(--primary); color: var(--primary-ink);
+      font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .impact {
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: var(--subtle); border: 1px solid var(--border); color: var(--warning);
+    }
+
+    .frame-grid { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .frame-grid.cols-2 { grid-template-columns: 1fr; }
+    .frame-grid.cols-3 { grid-template-columns: 1fr; }
+    @media (min-width: 600px) {
+      .frame-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .frame-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (min-width: 860px) {
+      .frame-grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .frame-btn {
+      text-align: left; padding: 0; border-radius: 12px; overflow: hidden;
+      background: var(--subtle); border: 1px solid var(--border); color: inherit;
+      cursor: pointer; display: flex; flex-direction: column; transition: border-color .15s, transform .15s;
+    }
+    .frame-btn:hover { border-color: var(--primary); transform: translateY(-1px); }
+    .frame-thumb { position: relative; overflow: hidden; background: var(--bg); }
+    .frame-thumb img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+    .frame-thumb .photo-badge { position: absolute; top: 8px; left: 8px; padding: 2px 7px; font-size: 11.5px; }
+    .frame-cap { padding: 10px 11px; display: grid; gap: 3px; }
+    .frame-cap strong { font-size: 12.5px; color: var(--ink); }
+    .frame-cap span { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+    .notes-3 { display: grid; gap: 12px; grid-template-columns: 1fr; }
+    @media (min-width: 720px) { .notes-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .note-box {
+      padding: 12px 14px; border-radius: 12px; background: var(--subtle);
+      border: 1px solid var(--border); display: grid; gap: 4px; align-content: start;
+    }
+    .note-box p { margin: 0; font-size: 13px; color: var(--ink); }
+
+    /* Strengths */
+    .strength-grid { display: grid; gap: 14px; grid-template-columns: 1fr; }
+    @media (min-width: 740px) { .strength-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .strength-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column;
+    }
+    @media (min-width: 520px) { .strength-card { flex-direction: row; } }
+    .strength-thumb {
+      position: relative; border: 0; padding: 0; background: var(--subtle); cursor: pointer;
+      flex-shrink: 0; border-bottom: 1px solid var(--border); overflow: hidden;
+    }
+    @media (min-width: 520px) { .strength-thumb { width: 170px; border-bottom: 0; border-right: 1px solid var(--border); } }
+    .strength-thumb img { width: 100%; height: 155px; object-fit: cover; display: block; }
+    @media (min-width: 520px) { .strength-thumb img { height: 100%; } }
+    .strength-thumb .photo-badge { position: absolute; top: 8px; left: 8px; }
+    .strength-body { padding: 14px 16px; display: grid; gap: 6px; align-content: start; }
+    .strength-body h3 { display: flex; align-items: center; gap: 6px; font-size: 15px; }
+    .strength-body p { margin: 0; font-size: 13px; color: var(--muted); }
+
+    /* Timing & Context */
+    .two-col { display: grid; gap: 16px; grid-template-columns: 1fr; }
+    @media (min-width: 840px) { .two-col { grid-template-columns: 7fr 5fr; } }
+    .pad { padding: 20px; display: grid; gap: 16px; align-content: start; }
+    .bar-group { display: grid; gap: 6px; }
+    .bar-head { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; flex-wrap: wrap; }
+    .prop-bar { display: flex; height: 28px; border-radius: 8px; overflow: hidden; font-size: 11.5px; font-weight: 700; color: #fff; }
+    .prop-bar div { display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; }
+    .ctx-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; font-size: 13px; color: var(--muted); }
+    .ctx-list li { display: flex; gap: 8px; }
+    .ctx-list strong { color: var(--ink); }
+
+    /* Table */
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+    th, td { padding: 11px 16px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; }
+    tbody tr { cursor: pointer; transition: background .12s; }
+    tbody tr:hover { background: var(--subtle); }
+    tbody tr:last-child td { border-bottom: 0; }
+    .link-txt { color: var(--primary); font-weight: 600; font-size: 12px; white-space: nowrap; }
+
+    /* Lightbox */
+    .lb {
+      position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center;
+      padding: 16px; background: rgba(9, 12, 18, 0.86); backdrop-filter: blur(6px);
+    }
+    .lb.open { display: flex; }
+    .lb-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      max-width: 820px; width: 100%; overflow: hidden; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+    }
+    .lb-head {
+      padding: 12px 16px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .lb-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .lb-title strong { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lb-media { background: var(--bg); display: flex; justify-content: center; }
+    .lb-media img { max-height: 70vh; max-width: 100%; object-fit: contain; display: block; }
+    .lb-cap { padding: 12px 16px; border-top: 1px solid var(--border); font-size: 13.5px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="topbar">
+        <div class="pills">
+          <span class="pill mono">PXL_20261212_130403886.mp4</span>
+          <span class="pill">60 fps → 30 fps (0.5× Slow-Mo Confirmed)</span>
+          <span class="pill">Left side = nearest camera (armband &amp; watch)</span>
+        </div>
+        <button id="theme-toggle" class="btn" type="button">Toggle Light/Dark</button>
+      </div>
+
+      <h1>Sprint Mechanics Breakdown</h1>
+      <p class="lead">
+        Tall, calm upright posture and solid rhythm — running like a fit athlete hitting a fast stride rather than a fully elastic top-speed sprint.
+        The three biggest speed limiters are <strong>overstriding with forward shin casting</strong>,
+        <strong>dropping flat onto the heel through mid-stance</strong>, and
+        <strong>popping upright too early out of the start</strong>.
+      </p>
+
+      <div class="kpis">
+        <div class="kpi">
+          <div class="kpi-label">Ground Contact (Real Time)</div>
+          <div class="kpi-val mono">~145–155 ms</div>
+          <div class="kpi-note text-warn">Fast sprint target: &lt; 115 ms</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Flight Time (Real Time)</div>
+          <div class="kpi-val mono">~80–100 ms</div>
+          <div class="kpi-note">Left→Right slightly longer</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Flight : Contact Ratio</div>
+          <div class="kpi-val mono">~0.60 : 1</div>
+          <div class="kpi-note text-warn">Top-speed target: &gt; 1.10 : 1</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Real-Time Cadence</div>
+          <div class="kpi-val mono">~4.14 steps/s</div>
+          <div class="kpi-note text-ok">Active turnover (0.48 s/stride)</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Interactive Stride Cycle Scrubber -->
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Interactive Stride Cycle Scrubber</h2>
+          <p class="sub">Every 30 fps frame across one full right-to-right stride (00:13.63 → 00:14.66). Use slider, buttons, or ← / → keys.</p>
+        </div>
+        <div class="controls">
+          <button id="btn-play" class="btn btn-primary" type="button">Play Loop</button>
+          <button id="btn-prev" class="btn" type="button">← Prev</button>
+          <button id="btn-next" class="btn" type="button">Next →</button>
+          <select id="sel-speed" class="btn" aria-label="Playback speed">
+            <option value="220">Slow</option>
+            <option value="120" selected>Medium</option>
+            <option value="65">Smooth</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="scrubber-grid">
+        <div class="viewport">
+          <img id="scrubber-img" src="media/sprint/c_03.webp" alt="Stride cycle frame" />
+          <div class="badge-row">
+            <span id="scrubber-ts" class="photo-badge mono">00:13.66</span>
+            <span id="scrubber-phase" class="photo-badge right">Right Toe-Off</span>
+          </div>
+          <span id="scrubber-num" class="photo-badge mono frame-counter">Frame 2 / 32</span>
+        </div>
+
+        <div class="scrubber-side">
+          <div style="display:grid;gap:14px;">
+            <div class="range-wrap">
+              <div class="range-top">
+                <strong>Scrub Frame</strong>
+                <span id="scrubber-state" class="mono" style="color:var(--muted)">Ground Contact (Right)</span>
+              </div>
+              <input id="scrubber-range" type="range" min="0" max="31" value="1" />
+              <div id="scrubber-bar" class="seg-bar"></div>
+              <div class="legend">
+                <span><i class="dot" style="background:var(--c-right)"></i>Right Contact</span>
+                <span><i class="dot" style="background:var(--c-left)"></i>Left Contact</span>
+                <span><i class="dot" style="background:var(--c-flight)"></i>Flight</span>
+              </div>
+            </div>
+
+            <div class="callout">
+              <div class="eyebrow">What to Watch Here</div>
+              <p id="scrubber-note"></p>
+            </div>
+          </div>
+
+          <div style="display:grid;gap:8px;">
+            <div class="sub">Jump to Key Moments</div>
+            <div id="milestone-chips" class="chips"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Priority Mechanics -->
+    <section class="stack">
+      <div class="sec-head">
+        <div>
+          <h2>Priority Mechanics to Fix</h2>
+          <p class="sub">Ordered by speed impact. Tap any still frame to enlarge.</p>
+        </div>
+        <div class="filters">
+          <button data-filter="all" class="btn btn-primary filter-btn" type="button">All (5)</button>
+          <button data-filter="strike" class="btn filter-btn" type="button">Strike &amp; Recovery</button>
+          <button data-filter="accel" class="btn filter-btn" type="button">Acceleration</button>
+          <button data-filter="arms" class="btn filter-btn" type="button">Arms &amp; Symmetry</button>
+        </div>
+      </div>
+      <div id="priority-cards" class="stack"></div>
+    </section>
+
+    <!-- What Already Works Well -->
+    <section class="stack">
+      <div>
+        <h2>What Already Works Well</h2>
+        <p class="sub">Keep these strengths intact while working on foot strike and start posture.</p>
+      </div>
+      <div id="strength-cards" class="strength-grid"></div>
+    </section>
+
+    <!-- Timing & Context -->
+    <section class="two-col">
+      <div class="panel pad">
+        <div>
+          <h2>Contact vs. Flight Balance</h2>
+          <p class="sub">Full cycle = 29 frames = 0.97 s video (0.48 s real time at confirmed 0.5× slow motion).</p>
+        </div>
+
+        <div class="bar-group">
+          <div class="bar-head">
+            <strong>This Sprint (00:13.66 → 00:14.63)</strong>
+            <span class="mono" style="color:var(--muted)">~62% Contact · ~38% Flight (0.60 : 1)</span>
+          </div>
+          <div class="prop-bar mono">
+            <div style="width:17%;background:var(--c-flight)" title="Flight 1: ~80 ms">80ms</div>
+            <div style="width:33%;background:var(--c-left)" title="Left Contact: ~155 ms">L 155ms</div>
+            <div style="width:21%;background:var(--c-flight)" title="Flight 2: ~100 ms">100ms</div>
+            <div style="width:29%;background:var(--c-right)" title="Right Contact: ~145 ms">R 145ms</div>
+          </div>
+        </div>
+
+        <div class="bar-group">
+          <div class="bar-head">
+            <strong>Elastic Top-Speed Benchmark</strong>
+            <span class="mono" style="color:var(--muted)">~45% Contact · ~55% Flight (&gt; 1.1 : 1)</span>
+          </div>
+          <div class="prop-bar mono" style="opacity:0.82;height:24px;">
+            <div style="width:27.5%;background:var(--c-flight)">Flight</div>
+            <div style="width:22.5%;background:var(--c-left)">Contact</div>
+            <div style="width:27.5%;background:var(--c-flight)">Flight</div>
+            <div style="width:22.5%;background:var(--c-right)">Contact</div>
+          </div>
+        </div>
+
+        <p class="sub" style="font-size:13.5px;line-height:1.6;">
+          Turnover is already active at <strong style="color:var(--ink)">~4.14 steps/s</strong>. Extra top speed won't come from forcing choppier steps — it comes from landing closer underneath the hips with a stiffer ankle so each contact snaps off faster and projects further into flight.
+        </p>
+      </div>
+
+      <div class="panel pad">
+        <h2>Context &amp; Gear Notes</h2>
+        <ul class="ctx-list">
+          <li><span style="color:var(--primary);font-weight:700">•</span><span><strong>Footwear &amp; surface:</strong> Thin, flat minimalist sneakers on a compacted, slightly gritty park path naturally trigger cautious braking and a shallower acceleration lean. Re-test on a track, turf, or clean dry tarmac to separate habit from traction caution.</span></li>
+          <li><span style="color:var(--primary);font-weight:700">•</span><span><strong>Phone armband:</strong> Visibly shifts on the left upper arm (<span class="mono">00:13.67–00:15.13</span>). Removing it during sprint reps gives cleaner arm symmetry.</span></li>
+          <li><span style="color:var(--primary);font-weight:700">•</span><span><strong>Visibility limit:</strong> The loose hooded jacket hides lower-back curvature, so exact anterior pelvic tilt cannot be verified (shorts waistband looks neutral to mildly tilted).</span></li>
+          <li><span class="text-ok" style="font-weight:700">✓</span><span><strong>Exact frame verification:</strong> Touchdown begins at <span class="mono">00:13.83</span> (left) and <span class="mono">00:14.36</span> (right), 1 frame before full flat load at <span class="mono">13.86</span> / <span class="mono">14.40</span>, with 0.5× slow-mo confirmed via Pixel 60 fps metadata.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Quick Reference Table -->
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Key Timestamps Quick Reference</h2>
+          <p class="sub">Tap any row to inspect the extracted frame.</p>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Phase</th>
+              <th>What to Watch</th>
+              <th style="text-align:right">Frame</th>
+            </tr>
+          </thead>
+          <tbody id="ts-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div id="lightbox" class="lb" role="dialog" aria-modal="true">
+    <div class="lb-box">
+      <div class="lb-head">
+        <div class="lb-title">
+          <span id="lb-ts" class="photo-badge mono" style="background:var(--primary)"></span>
+          <strong id="lb-title"></strong>
+        </div>
+        <button id="lb-close" class="btn" type="button">Close (Esc)</button>
+      </div>
+      <div class="lb-media"><img id="lb-img" alt="Zoomed sprint frame" /></div>
+      <div id="lb-cap" class="lb-cap"></div>
+    </div>
+  </div>
+
+  <script>
+    const frameSrc = (key) => `media/sprint/${key}.webp`;
+
+    // Theme toggle
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      const root = document.documentElement;
+      const cur = root.getAttribute('data-theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = cur ? cur === 'dark' : prefersDark;
+      root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    });
+
+    const cycle = [
+      { key: "c_02", idx: 2, ts: "00:13.63", phase: "Right Late Stance", state: "contact_r" },
+      { key: "c_03", idx: 3, ts: "00:13.66", phase: "Right Toe-Off", state: "contact_r" },
+      { key: "c_04", idx: 4, ts: "00:13.70", phase: "Flight (R → L)", state: "flight" },
+      { key: "c_05", idx: 5, ts: "00:13.73", phase: "Flight (R → L)", state: "flight" },
+      { key: "c_06", idx: 6, ts: "00:13.76", phase: "Flight (R → L)", state: "flight" },
+      { key: "c_07", idx: 7, ts: "00:13.80", phase: "Flight (R → L)", state: "flight" },
+      { key: "c_08", idx: 8, ts: "00:13.83", phase: "Left Initial Contact", state: "contact_l" },
+      { key: "c_09", idx: 9, ts: "00:13.86", phase: "Left Mid-Stance (Heel Flat)", state: "contact_l" },
+      { key: "c_10", idx: 10, ts: "00:13.90", phase: "Left Mid-Stance (Heel Flat)", state: "contact_l" },
+      { key: "c_11", idx: 11, ts: "00:13.93", phase: "Left Mid-Stance (Heel Flat)", state: "contact_l" },
+      { key: "c_12", idx: 12, ts: "00:13.96", phase: "Left Mid-Stance (Heel Flat)", state: "contact_l" },
+      { key: "c_13", idx: 13, ts: "00:14.00", phase: "Left Mid-Stance (Heel Flat)", state: "contact_l" },
+      { key: "c_14", idx: 14, ts: "00:14.03", phase: "Left Late Stance", state: "contact_l" },
+      { key: "c_15", idx: 15, ts: "00:14.06", phase: "Left Late Stance", state: "contact_l" },
+      { key: "c_16", idx: 16, ts: "00:14.10", phase: "Left Late Stance", state: "contact_l" },
+      { key: "c_17", idx: 17, ts: "00:14.13", phase: "Left Toe-Off", state: "contact_l" },
+      { key: "c_18", idx: 18, ts: "00:14.16", phase: "Flight (L → R)", state: "flight" },
+      { key: "c_19", idx: 19, ts: "00:14.20", phase: "Flight (L → R)", state: "flight" },
+      { key: "c_20", idx: 20, ts: "00:14.23", phase: "Flight (L → R)", state: "flight" },
+      { key: "c_21", idx: 21, ts: "00:14.26", phase: "Flight · Right Shin Cast", state: "flight" },
+      { key: "c_22", idx: 22, ts: "00:14.30", phase: "Flight (L → R)", state: "flight" },
+      { key: "c_23", idx: 23, ts: "00:14.33", phase: "Flight (L → R)", state: "flight" },
+      { key: "c_24", idx: 24, ts: "00:14.36", phase: "Right Initial Contact", state: "contact_r" },
+      { key: "c_25", idx: 25, ts: "00:14.40", phase: "Right Mid-Stance (Heel Flat)", state: "contact_r" },
+      { key: "c_26", idx: 26, ts: "00:14.43", phase: "Right Mid-Stance (Heel Flat)", state: "contact_r" },
+      { key: "c_27", idx: 27, ts: "00:14.46", phase: "Right Mid-Stance (Heel Flat)", state: "contact_r" },
+      { key: "c_28", idx: 28, ts: "00:14.50", phase: "Right Mid-Stance (Heel Flat)", state: "contact_r" },
+      { key: "c_29", idx: 29, ts: "00:14.53", phase: "Right Late Stance", state: "contact_r" },
+      { key: "c_30", idx: 30, ts: "00:14.56", phase: "Right Late Stance", state: "contact_r" },
+      { key: "c_31", idx: 31, ts: "00:14.60", phase: "Right Late Stance", state: "contact_r" },
+      { key: "c_32", idx: 32, ts: "00:14.63", phase: "Right Toe-Off", state: "contact_r" },
+      { key: "c_33", idx: 33, ts: "00:14.66", phase: "Flight (R → L)", state: "flight" }
+    ];
+
+    // Preload scrubber frames for zero-lag playback
+    cycle.forEach(f => { const im = new Image(); im.src = frameSrc(f.key); });
+
+    function cycleNoteFor(idx) {
+      if (idx === 2) return "Right foot is finishing push-off; left knee drives forward but stays well below hip height.";
+      if (idx === 3) return "Right toe-off (00:13.66). Notice the left swing ankle hanging loose and slightly toe-down instead of locked dorsiflexed, with the front thigh ~25° below horizontal.";
+      if (idx >= 4 && idx <= 6) return "Short right-to-left flight (~80 ms real time). Left lower leg begins descending ahead of the hip line.";
+      if (idx === 7) return "Final airborne frame before left touchdown. Left shin angles slightly forward of vertical while the right trail leg still hangs behind.";
+      if (idx === 8) return "Left initial contact (00:13.83 — 1 frame before full load at 13.86). Flat/heel-biased landing ahead of center of mass creates a brief braking pulse.";
+      if (idx === 9) return "Left foot fully planted flat on the path (00:13.86). Right swinging thigh still trails well behind the stance hip.";
+      if (idx >= 10 && idx <= 13) return "Left mid-stance: the entire heel stays glued flat to the surface for ~4–5 consecutive frames (~75 ms real time) rather than rebounding elastically off the forefoot.";
+      if (idx >= 14 && idx <= 16) return "Left late stance: heel peels up as hips pass forward; right knee begins swinging through.";
+      if (idx === 17) return "Left toe-off (00:14.13). Long trailing left leg behind the hips; right thigh peaks ~20–25° below parallel. Front hand rises near eye height with straight fingers.";
+      if (idx >= 18 && idx <= 20) return "Left-to-right flight begins. Watch the right lower leg already starting to swing forward of vertical instead of folding tightly under the knee.";
+      if (idx === 21) return "Peak lower-leg casting (00:14.26). The right knee extends early, casting the shin far forward of vertical with the toe tilted up — setting up a classic overstride.";
+      if (idx === 22 || idx === 23) return "Late right flight: the right leg sweeps back slightly, but the shoe is still far ahead of the hips with the heel lowest.";
+      if (idx === 24) return "Right initial contact (00:14.36 — 1 frame before full flat load at 14.40). Heel-heavy strike ahead of the hips injects braking force and loads the hamstrings while stretched long.";
+      if (idx === 25) return "Right foot fully flat under load (00:14.40). Notice the left swing thigh still trailing behind the vertical hip line.";
+      if (idx >= 26 && idx <= 28) return "Right mid-stance: full heel drop flat onto the path, mirroring the left side's low ankle stiffness.";
+      if (idx >= 29 && idx <= 31) return "Right late stance pushing off the ground as left leg recovers through.";
+      if (idx === 32) return "Next right toe-off (00:14.63), completing one full 29-frame stride cycle (0.97 s video = 0.48 s real time).";
+      return "Entering the next flight phase.";
+    }
+
+    const milestones = [
+      { label: "00:13.66 R Toe-Off", pos: 1 },
+      { label: "00:13.83 L Contact", pos: 6 },
+      { label: "00:13.96 L Flat Heel", pos: 10 },
+      { label: "00:14.13 L Toe-Off", pos: 15 },
+      { label: "00:14.26 R Shin Cast", pos: 19 },
+      { label: "00:14.36 R Contact", pos: 22 },
+      { label: "00:14.46 R Flat Heel", pos: 25 },
+      { label: "00:14.63 R Toe-Off", pos: 30 }
+    ];
+
+    const priorityData = [
+      {
+        rank: 1, category: "strike", impact: "Biggest Speed Lever",
+        title: "Overstriding & Lower-Leg Casting",
+        summary: "In late flight, the knee extends early so the shin angles forward of vertical instead of whipping straight down beneath the hip.",
+        why: "Landing ahead of your center of mass injects a braking pulse on every step and loads the hamstrings while stretched long.",
+        cue: "Think \"step down over the opposite knee\" and strike underneath your hips — let the shin stay vertical or slightly swept back at touchdown.",
+        frames: [
+          { key: "f_11_40", ts: "00:11.40", label: "Right flight · Toe-up reach", caption: "Right knee extends early with toe pulled up, reaching far ahead of the hip line." },
+          { key: "c_21", ts: "00:14.26", label: "Right flight · Shin casts forward", caption: "Peak forward shin casting — lower leg angles noticeably ahead of vertical right before descent." },
+          { key: "c_24", ts: "00:14.36", label: "Right contact · Heel-heavy strike", caption: "Heel/rear-midfoot touches down well in front of the hips (full flat load follows 1 frame later at 00:14.40)." },
+          { key: "c_08", ts: "00:13.83", label: "Left contact · Flat strike ahead", caption: "Left side casts less aggressively than right, but still lands flat and ahead of the hip line." }
+        ]
+      },
+      {
+        rank: 2, category: "strike", impact: "High Impact",
+        title: "Flat-Foot Collapse & Low Ankle Stiffness",
+        summary: "The left swing ankle hangs loose/toe-down at peak swing, and by mid-stance on both legs the entire heel presses completely flat onto the path.",
+        why: "A collapsed ankle bleeds elastic energy from the Achilles tendon and stretches ground contact to ~145–155 ms real time instead of a snappy rebound.",
+        cue: "Lock the toes up (dorsiflexed) in front-side swing and aim to kiss the ground on a stiff forefoot/midfoot — not rigid tiptoeing, just elastic spring stiffness.",
+        frames: [
+          { key: "c_03", ts: "00:13.66", label: "R toe-off · Loose left ankle", caption: "Left swing foot hangs slightly toe-down rather than primed/dorsiflexed before descending." },
+          { key: "c_11", ts: "00:13.93", label: "Left mid-stance · Heel glued flat", caption: "Entire left heel sits flat on the path through mid-stance until hips drift well forward." },
+          { key: "c_27", ts: "00:14.46", label: "Right mid-stance · Heel glued flat", caption: "Same full-heel collapse on the right side — minimal elastic forefoot rebound." }
+        ]
+      },
+      {
+        rank: 3, category: "strike", impact: "Linked to #1",
+        title: "Backside-Dominant Recovery & Modest Knee Height",
+        summary: "At toe-off the front thigh peaks ~20–30° below horizontal, and at touchdown the opposite swinging thigh still trails behind the hip line.",
+        why: "Lingering on a flat overstride pushes the stance leg farther behind you, leaving less time to cycle the knee high out front for vertical force.",
+        cue: "Fix #1 first, then add wicket runs or A-switches focusing on \"knees together at touchdown\" and folding the heel swiftly under the glute.",
+        frames: [
+          { key: "c_03", ts: "00:13.66", label: "R toe-off · Low front thigh", caption: "Front left thigh peaks ~25° below horizontal while the right push-off leg trails long behind." },
+          { key: "c_17", ts: "00:14.13", label: "L toe-off · Long trail leg", caption: "Symmetric pattern on the opposite side: long backside extension and modest front-side lift." },
+          { key: "c_25", ts: "00:14.40", label: "R load · Trailing swing leg", caption: "Even after right foot is fully loaded, the left swinging thigh is still behind the vertical hip line." }
+        ]
+      },
+      {
+        rank: 4, category: "accel", impact: "Start Lever",
+        title: "Short Acceleration Drive Phase",
+        summary: "Eyes lift immediately toward the horizon on step 1–2 with a slight waist hinge, and the torso is already nearly upright by step 4–5.",
+        why: "Popping upright early shifts force from horizontal projection to vertical support too soon, capping acceleration out of the start.",
+        cue: "Keep gaze down the path (~3–5 m ahead) for the first 5–6 steps with a straight ankle-to-head lean, rising gradually over 10–20 m (easier on grippier ground/shoes).",
+        frames: [
+          { key: "f_05_20", ts: "00:05.20", label: "Early accel · Eyes up early", caption: "Head and gaze lift immediately toward the horizon with a mild bend at the waist." },
+          { key: "f_06_80", ts: "00:06.80", label: "Accel step 5 · Already tall", caption: "By roughly step 5, the torso has already popped upright instead of sustaining a forward drive angle." }
+        ]
+      },
+      {
+        rank: 5, category: "arms", impact: "Refinement",
+        title: "Arm-Swing Tightness, Crossover & Armband Asymmetry",
+        summary: "Hands angle mildly inward toward the chest zipper with slight elbow flare; front hand rises near eye level with stiff straight fingers while backswing stays short.",
+        why: "Upper-body tightness restricts hip-shoulder counter-rotation, and the heavy phone armband shifts on the left arm adding asymmetric rotational mass.",
+        cue: "Remove the armband for sprint reps, soften the hands, and drive elbows cleanly front-to-back (\"cheek to back pocket\"). Re-film both directions before treating left/right differences as true asymmetry.",
+        frames: [
+          { key: "f_06_20", ts: "00:06.20", label: "Front oblique · Mild inward hand", caption: "Hands angle mildly toward the midline zipper while elbows flare slightly outside the ribs." },
+          { key: "c_17", ts: "00:14.13", label: "Side view · High rigid front hand", caption: "Front hand rises near eye level with straight fingers and tight elbow bend; backswing stays compact beside hip." },
+          { key: "f_15_13", ts: "00:15.13", label: "Armband · Shifting mass", caption: "Phone armband visibly shifts and pulls on the left upper arm through the sprint pass." },
+          { key: "f_21_50", ts: "00:21.50", label: "Rear oblique · Elbow flare", caption: "Slight outward elbow flare visible from behind during deceleration." }
+        ]
+      }
+    ];
+
+    const strengthData = [
+      { title: "Quiet Head & Locked Gaze", ts: "00:13.93", key: "c_11", desc: "Once upright (00:12.50–00:15.40), the head stays calm with eyes locked straight down the path — no chin thrusting, looking down, or side-to-side bobbing." },
+      { title: "Tall, Stacked Upright Trunk", ts: "00:14.00", key: "c_13", desc: "Holds a clean, tall torso stack with a slight ~5–8° forward inclination through top speed — zero waist-hinging or hunched shoulders." },
+      { title: "Open Hands & Consistent Rhythm", ts: "00:14.07", key: "c_15", desc: "Fingers stay open rather than clenched into tight fists (limiting upper-trap tension), with steady left-to-right stride cadence through the pass." },
+      { title: "Clean Parallel Foot Tracking", ts: "00:22.00", key: "f_22_00", desc: "In the oblique rear view (00:20.50–00:22.25), feet track cleanly along parallel lines with no tightrope crossover gait." }
+    ];
+
+    const quickTable = [
+      { ts: "00:05.20", phase: "Early accel", watch: "Eyes up early, slight waist hinge", key: "f_05_20" },
+      { ts: "00:06.80", phase: "Accel step 5", watch: "Torso already tall and upright", key: "f_06_80" },
+      { ts: "00:11.40", phase: "Right flight", watch: "Toe-up lower-leg reach ahead of hips", key: "f_11_40" },
+      { ts: "00:13.66", phase: "Right toe-off", watch: "Left swing ankle loose / slightly toe-down", key: "c_03" },
+      { ts: "00:13.83", phase: "Left initial contact", watch: "Flat strike ahead of hip (full flat load at 13.86)", key: "c_08" },
+      { ts: "00:14.13", phase: "Left toe-off", watch: "Long trail leg, modest front thigh height", key: "c_17" },
+      { ts: "00:14.26", phase: "Right flight", watch: "Pronounced forward shin cast with toe up", key: "c_21" },
+      { ts: "00:14.36", phase: "Right initial contact", watch: "Heel-heavy overstride (full flat load at 14.40)", key: "c_24" },
+      { ts: "00:15.13", phase: "Arm swing", watch: "Phone armband shifting on left upper arm", key: "f_15_13" },
+      { ts: "00:22.00", phase: "Rear oblique", watch: "Straight parallel foot tracking", key: "f_22_00" }
+    ];
+
+    // Lightbox
+    const lb = document.getElementById('lightbox');
+    function openLightbox(key, ts, title, caption) {
+      document.getElementById('lb-img').src = frameSrc(key);
+      document.getElementById('lb-ts').textContent = ts;
+      document.getElementById('lb-title').textContent = title;
+      document.getElementById('lb-cap').textContent = caption;
+      lb.classList.add('open');
+    }
+    function closeLightbox() { lb.classList.remove('open'); }
+    document.getElementById('lb-close').addEventListener('click', closeLightbox);
+    lb.addEventListener('click', (e) => { if (e.target === lb) closeLightbox(); });
+
+    // Scrubber
+    let curPos = 1, timer = null;
+    const scrubImg = document.getElementById('scrubber-img');
+    const scrubTs = document.getElementById('scrubber-ts');
+    const scrubPhase = document.getElementById('scrubber-phase');
+    const scrubNum = document.getElementById('scrubber-num');
+    const scrubRange = document.getElementById('scrubber-range');
+    const scrubNote = document.getElementById('scrubber-note');
+    const scrubState = document.getElementById('scrubber-state');
+    const scrubBar = document.getElementById('scrubber-bar');
+    const btnPlay = document.getElementById('btn-play');
+    const selSpeed = document.getElementById('sel-speed');
+    const chipsWrap = document.getElementById('milestone-chips');
+
+    cycle.forEach((f, i) => {
+      const seg = document.createElement('button');
+      seg.type = 'button';
+      seg.className = 'seg';
+      seg.title = `${f.ts} · ${f.phase}`;
+      seg.style.background = f.state === 'contact_r' ? 'var(--c-right)' : (f.state === 'contact_l' ? 'var(--c-left)' : 'var(--c-flight)');
+      seg.addEventListener('click', () => { stopPlay(); renderFrame(i); });
+      scrubBar.appendChild(seg);
+    });
+
+    milestones.forEach((m) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip mono';
+      b.textContent = m.label;
+      b.dataset.pos = m.pos;
+      b.addEventListener('click', () => { stopPlay(); renderFrame(m.pos); });
+      chipsWrap.appendChild(b);
+    });
+
+    function renderFrame(pos) {
+      curPos = (pos + cycle.length) % cycle.length;
+      const f = cycle[curPos];
+      scrubImg.src = frameSrc(f.key);
+      scrubTs.textContent = f.ts;
+      scrubPhase.textContent = f.phase;
+      scrubPhase.className = 'photo-badge ' + (f.state === 'flight' ? 'flight' : (f.state === 'contact_l' ? 'left' : 'right'));
+      scrubNum.textContent = `Frame ${curPos + 1} / ${cycle.length}`;
+      scrubRange.value = curPos;
+      scrubNote.textContent = cycleNoteFor(f.idx);
+      scrubState.textContent = f.state === 'flight' ? 'Airborne (Flight)' : (f.state === 'contact_l' ? 'Ground Contact (Left)' : 'Ground Contact (Right)');
+
+      Array.from(scrubBar.children).forEach((seg, i) => {
+        seg.style.opacity = i === curPos ? '1' : '0.4';
+        seg.style.outline = i === curPos ? '2px solid var(--ink)' : 'none';
+      });
+      Array.from(chipsWrap.children).forEach((chip) => {
+        chip.classList.toggle('active', Number(chip.dataset.pos) === curPos);
+      });
+    }
+
+    function stopPlay() {
+      if (timer) { clearInterval(timer); timer = null; }
+      btnPlay.textContent = 'Play Loop';
+    }
+    function togglePlay() {
+      if (timer) stopPlay();
+      else {
+        btnPlay.textContent = 'Pause';
+        timer = setInterval(() => renderFrame(curPos + 1), Number(selSpeed.value));
+      }
+    }
+    btnPlay.addEventListener('click', togglePlay);
+    selSpeed.addEventListener('change', () => { if (timer) { stopPlay(); togglePlay(); } });
+    document.getElementById('btn-prev').addEventListener('click', () => { stopPlay(); renderFrame(curPos - 1); });
+    document.getElementById('btn-next').addEventListener('click', () => { stopPlay(); renderFrame(curPos + 1); });
+    scrubRange.addEventListener('input', (e) => { stopPlay(); renderFrame(Number(e.target.value)); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') { stopPlay(); renderFrame(curPos - 1); }
+      if (e.key === 'ArrowRight') { stopPlay(); renderFrame(curPos + 1); }
+    });
+
+    // Priorities
+    const pWrap = document.getElementById('priority-cards');
+    function renderPriorities(filter) {
+      pWrap.innerHTML = '';
+      priorityData.filter(x => filter === 'all' || x.category === filter).forEach(item => {
+        const card = document.createElement('article');
+        card.className = 'priority-card';
+        const colsClass = item.frames.length >= 4 ? 'cols-4' : (item.frames.length === 3 ? 'cols-3' : 'cols-2');
+        card.innerHTML = `
+          <div class="p-top">
+            <div class="p-title"><span class="rank">#${item.rank}</span><h3>${item.title}</h3></div>
+            <span class="impact">${item.impact}</span>
+          </div>
+          <div class="frame-grid ${colsClass}">
+            ${item.frames.map((fr, idx) => `
+              <button type="button" class="frame-btn" data-p="${item.rank}" data-fi="${idx}">
+                <div class="frame-thumb">
+                  <img src="${frameSrc(fr.key)}" alt="${fr.label}" loading="lazy" />
+                  <span class="photo-badge mono">${fr.ts}</span>
+                </div>
+                <div class="frame-cap">
+                  <strong>${fr.label}</strong>
+                  <span>${fr.caption}</span>
+                </div>
+              </button>
+            `).join('')}
+          </div>
+          <div class="notes-3">
+            <div class="note-box"><div class="eyebrow">What's Happening</div><p>${item.summary}</p></div>
+            <div class="note-box"><div class="eyebrow">Why It Costs Speed</div><p>${item.why}</p></div>
+            <div class="note-box"><div class="eyebrow text-ok">Next-Session Cue</div><p>${item.cue}</p></div>
+          </div>
+        `;
+        pWrap.appendChild(card);
+      });
+      pWrap.querySelectorAll('.frame-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = priorityData.find(x => x.rank === Number(btn.dataset.p));
+          const fr = item.frames[Number(btn.dataset.fi)];
+          openLightbox(fr.key, fr.ts, `${item.title} — ${fr.label}`, fr.caption);
+        });
+      });
+    }
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('btn-primary'));
+        btn.classList.add('btn-primary');
+        renderPriorities(btn.dataset.filter);
+      });
+    });
+
+    // Strengths
+    const sWrap = document.getElementById('strength-cards');
+    strengthData.forEach(s => {
+      const card = document.createElement('div');
+      card.className = 'strength-card';
+      card.innerHTML = `
+        <button type="button" class="strength-thumb">
+          <img src="${frameSrc(s.key)}" alt="${s.title}" loading="lazy" />
+          <span class="photo-badge left mono">${s.ts}</span>
+        </button>
+        <div class="strength-body">
+          <h3><span class="text-ok">✓</span> ${s.title}</h3>
+          <p>${s.desc}</p>
+        </div>
+      `;
+      card.querySelector('button').addEventListener('click', () => openLightbox(s.key, s.ts, s.title, s.desc));
+      sWrap.appendChild(card);
+    });
+
+    // Quick Table
+    const tbody = document.getElementById('ts-tbody');
+    quickTable.forEach(r => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="mono" style="font-weight:600">${r.ts}</td>
+        <td style="color:var(--muted)">${r.phase}</td>
+        <td>${r.watch}</td>
+        <td style="text-align:right"><span class="link-txt">View frame →</span></td>
+      `;
+      tr.addEventListener('click', () => openLightbox(r.key, r.ts, r.phase, r.watch));
+      tbody.appendChild(tr);
+    });
+
+    renderFrame(1);
+    renderPriorities('all');
+  </script>
+</body>
+</html>
