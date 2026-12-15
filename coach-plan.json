@@ -1,14 +1,7 @@
 {
- "updated": "2026-12-14T07:49:34Z",
+ "updated": "2026-12-15T06:55:05Z",
  "source": "Training Tilt — Matt Buck, Running Adventures",
  "days": {
-  "2026-12-14": [
-   {
-    "title": "Quad-Focused Strength & Power",
-    "detail": "CLICK ON VIDEO TAB FOR DEMONSTRATION OF MOVEMENT.\nWarm-Up:\n• A Skips – 2 x 30 seconds\n• High Knees – 2 x 30 seconds\n• World's Greatest Stretch – 3 reps per side\nMain Workout:\n1. Cyclist Squat– 4 x 10 reps (weighted if possible)\n2. FFE Split Squat– 3 x 10 reps per leg\n3. Lunge Pulse– 3 x 12 reps per leg\n4. Squat Jumps– 3 x 15 reps (explosive movement for power)\n5. Reverse Lunge(TRX or bodyweight) – 3 x 10 reps per leg\nCore Finisher:\n• Plank Jacks – 3 x 20 seconds\n• Side Plank (easy or hard) – 2 x 20 seconds per side\nCool Down:\n• Couch Stretch – 30 seconds per leg\n• Soleus Stretch – 30 seconds per side\n• Foam Roll Quads",
-    "url": "https://runningadventures.trainingtiltapp.com/Membership/Dashboard/Member"
-   }
-  ],
   "2026-12-15": [
    {
     "title": "Ankle/Calf/Achilles Strengthening",
@@ -16,10 +9,9 @@
     "url": "https://runningadventures.trainingtiltapp.com/Membership/Dashboard/Member"
    },
    {
-    "title": "6 km | 3 min intervals",
-    "detail": "1 km @ Easy pace | INTERVALS: 3 min @ full effort, 1 min @ easy pace and repeat for distance | 1 km @ Easy pace",
-    "url": "https://runningadventures.trainingtiltapp.com/Membership/Dashboard/Member",
-    "rpe": 10
+    "title": "5 km |Vo2 test",
+    "detail": "Vo2 test.",
+    "url": "https://runningadventures.trainingtiltapp.com/Membership/Dashboard/Member"
    }
   ],
   "2026-12-16": [
@@ -99,6 +91,19 @@
     "title": "Quad-Focused Strength & Power",
     "detail": "CLICK ON VIDEO TAB FOR DEMONSTRATION OF MOVEMENT.\nWarm-Up:\n• A Skips – 2 x 30 seconds\n• High Knees – 2 x 30 seconds\n• World's Greatest Stretch – 3 reps per side\nMain Workout:\n1. Cyclist Squat– 4 x 10 reps (weighted if possible)\n2. FFE Split Squat– 3 x 10 reps per leg\n3. Lunge Pulse– 3 x 12 reps per leg\n4. Squat Jumps– 3 x 15 reps (explosive movement for power)\n5. Reverse Lunge(TRX or bodyweight) – 3 x 10 reps per leg\nCore Finisher:\n• Plank Jacks – 3 x 20 seconds\n• Side Plank (easy or hard) – 2 x 20 seconds per side\nCool Down:\n• Couch Stretch – 30 seconds per leg\n• Soleus Stretch – 30 seconds per side\n• Foam Roll Quads",
     "url": "https://runningadventures.trainingtiltapp.com/Membership/Dashboard/Member"
+   }
+  ],
+  "2026-12-29": [
+   {
+    "title": "Ankle/Calf/Achilles Strengthening - lower impact",
+    "detail": "Calf raises each leg x 20\nJump on the spot x 30\nJump on the spot each leg x 10\nJump left/right x 10 each leg\nJump forward/backwards x 10 each leg\nSquat x 10\nLunge x 8 each leg\nRoll calfs",
+    "url": "https://runningadventures.trainingtiltapp.com/Membership/Dashboard/Member"
+   },
+   {
+    "title": "5 km | Easy pace",
+    "detail": "Easy pace for distance.\nThis is exactly as it says, it should feel very easy, almost too easy. These runs are used as recovery runs or pre/post a big race or challenge.",
+    "url": "https://runningadventures.trainingtiltapp.com/Membership/Dashboard/Member",
+    "rpe": 3
    }
   ]
  }
