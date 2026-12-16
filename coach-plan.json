@@ -1,19 +1,7 @@
 {
- "updated": "2026-12-15T06:55:05Z",
+ "updated": "2026-12-16T06:52:19Z",
  "source": "Training Tilt — Matt Buck, Running Adventures",
  "days": {
-  "2026-12-15": [
-   {
-    "title": "Ankle/Calf/Achilles Strengthening",
-    "detail": "Calf raises both legs x 50\nCalf raises each leg x 20\nJump on the spot x 50\nJump on the spot each leg x 20\nJump left/right x 20 each leg\nJump forward/backwards x 20 each leg\nSquat x 20\nLunge x 10 each leg\nRoll calfs",
-    "url": "https://runningadventures.trainingtiltapp.com/Membership/Dashboard/Member"
-   },
-   {
-    "title": "5 km |Vo2 test",
-    "detail": "Vo2 test.",
-    "url": "https://runningadventures.trainingtiltapp.com/Membership/Dashboard/Member"
-   }
-  ],
   "2026-12-16": [
    {
     "title": "Functional Core",
@@ -104,6 +92,13 @@
     "detail": "Easy pace for distance.\nThis is exactly as it says, it should feel very easy, almost too easy. These runs are used as recovery runs or pre/post a big race or challenge.",
     "url": "https://runningadventures.trainingtiltapp.com/Membership/Dashboard/Member",
     "rpe": 3
+   }
+  ],
+  "2026-12-30": [
+   {
+    "title": "Functional Core",
+    "detail": "CLICK ON VIDEO TAB FOR DEMONSTRATION OF MOVEMENT.\n•Warm-Up:\n• World's Greatest Stretch – 4 per side, hold 10 seconds per position\n• Reverse Lunge with Knee Drive – 2 x 10 per leg\n•Main Set:\n1. Side Plank Hard (do Side Plank Easy if needed) – 2 x 45 seconds per side\n2. Plank – 3 x 45-second hold\n3. Dumbbell Under Core Move – 3 x 12 (can use any weight if you don't have a dumbbell)\n4. Romanian Deadlift – 3 x 10 (dumbbells or bodyweight)\n•Cool-Down:\n• Soleus Stretch – Hold 30 seconds per leg\n• Scorpion Stretch – 10 slow reps (5 per side)",
+    "url": "https://runningadventures.trainingtiltapp.com/Membership/Dashboard/Member"
    }
   ]
  }
