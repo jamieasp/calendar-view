@@ -1491,7 +1491,7 @@
         <div class="thousand-km-goal-bar" role="progressbar" aria-label="Progress toward 1,000 kilometre running goal" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="0">
           <div class="thousand-km-goal-fill" id="thousand-km-goal-fill"></div>
         </div>
-        <p class="thousand-km-goal-stats"><span><strong id="thousand-km-done">0</strong> km done</span><span><strong id="thousand-km-left">1,000</strong> km left</span></p>
+        <p class="thousand-km-goal-stats"><span><strong id="thousand-km-done">0</strong> km done</span><span><strong id="thousand-km-left">1,000</strong> km left</span><span><strong id="thousand-km-daily">0</strong> km/day needed</span></p>
       </div>
       <div class="chart-header">
         <h2 id="distance-chart-title">Cumulative running distance</h2>
@@ -8057,6 +8057,11 @@
       document.getElementById("thousand-km-percent").textContent = `${percent.toFixed(1)}%`;
       document.getElementById("thousand-km-done").textContent = fmt.format(completed);
       document.getElementById("thousand-km-left").textContent = fmt.format(remaining);
+      const now = new Date();
+      const nextYear = new Date(2027, 0, 1);
+      const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      const daysLeft = Math.max(1, Math.ceil((nextYear - tomorrow) / 86400000));
+      document.getElementById("thousand-km-daily").textContent = (remaining / daysLeft).toFixed(1);
       const progress = document.getElementById("thousand-km-goal").querySelector('[role="progressbar"]');
       progress.setAttribute("aria-valuenow", completed.toFixed(1));
       progress.setAttribute("aria-valuetext", `${fmt.format(completed)} kilometres completed; ${fmt.format(remaining)} kilometres remaining; ${percent.toFixed(1)} percent`);
