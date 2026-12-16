@@ -812,6 +812,51 @@
       height: auto;
       overflow: visible;
     }
+    .thousand-km-goal {
+      margin: 0 0 28px;
+      padding: clamp(20px, 4vw, 38px);
+      border: 2px solid var(--pencil);
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(255, 226, 77, 0.28), rgba(255, 255, 255, 0.94) 58%);
+      box-shadow: 5px 6px 0 rgba(21, 37, 54, 0.12);
+    }
+    .thousand-km-goal-kicker {
+      margin: 0 0 5px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .thousand-km-goal h3 {
+      margin: 0;
+      font-size: clamp(1.8rem, 5vw, 4rem);
+      line-height: 0.95;
+      letter-spacing: -0.065em;
+    }
+    .thousand-km-goal-bar {
+      height: clamp(28px, 4vw, 46px);
+      margin: 20px 0 14px;
+      overflow: hidden;
+      border: 2px solid var(--pencil);
+      border-radius: 999px;
+      background: rgba(21, 37, 54, 0.10);
+    }
+    .thousand-km-goal-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: repeating-linear-gradient(135deg, #ffe24d 0 16px, #ffc928 16px 32px);
+      transition: width 850ms cubic-bezier(.22, .8, .3, 1);
+    }
+    .thousand-km-goal-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 22px;
+      margin: 0;
+      font-size: clamp(0.92rem, 2.3vw, 1.18rem);
+      font-weight: 800;
+    }
+    .thousand-km-goal-stats strong { font-size: 1.18em; }
     .chart-axis,
     .chart-grid {
       stroke: #ded6c8;
@@ -1440,6 +1485,14 @@
       <div id="health-charts"></div>
     </section>
     <section class="chart-section" aria-labelledby="distance-chart-title">
+      <div class="thousand-km-goal" id="thousand-km-goal" aria-label="2026 1,000 kilometre running goal">
+        <p class="thousand-km-goal-kicker">2026 running goal</p>
+        <h3><span id="thousand-km-percent">0%</span> to 1,000 km</h3>
+        <div class="thousand-km-goal-bar" role="progressbar" aria-label="Progress toward 1,000 kilometre running goal" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="0">
+          <div class="thousand-km-goal-fill" id="thousand-km-goal-fill"></div>
+        </div>
+        <p class="thousand-km-goal-stats"><span><strong id="thousand-km-done">0</strong> km done</span><span><strong id="thousand-km-left">1,000</strong> km left</span></p>
+      </div>
       <div class="chart-header">
         <h2 id="distance-chart-title">Cumulative running distance</h2>
       </div>
@@ -7993,6 +8046,23 @@
       return `${highlights}<text class="chart-end-label" x="${labelX.toFixed(1)}" y="${firstBaselineY.toFixed(1)}" text-anchor="start">${lines.map((line, index) => `<tspan x="${labelX.toFixed(1)}"${index ? ' dy="34"' : ""}>${line}</tspan>`).join("")}</text>`;
     }
 
+    function renderThousandKmGoal() {
+      const target = 1000;
+      const completed = Object.entries(runDistances)
+        .filter(([date]) => date.startsWith("2026-"))
+        .reduce((sum, [, distance]) => sum + Number(distance || 0), 0);
+      const remaining = Math.max(0, target - completed);
+      const percent = Math.min(100, (completed / target) * 100);
+      const fmt = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 1 });
+      document.getElementById("thousand-km-percent").textContent = `${percent.toFixed(1)}%`;
+      document.getElementById("thousand-km-done").textContent = fmt.format(completed);
+      document.getElementById("thousand-km-left").textContent = fmt.format(remaining);
+      const progress = document.getElementById("thousand-km-goal").querySelector('[role="progressbar"]');
+      progress.setAttribute("aria-valuenow", completed.toFixed(1));
+      progress.setAttribute("aria-valuetext", `${fmt.format(completed)} kilometres completed; ${fmt.format(remaining)} kilometres remaining; ${percent.toFixed(1)} percent`);
+      requestAnimationFrame(() => { document.getElementById("thousand-km-goal-fill").style.width = `${percent}%`; });
+    }
+
     function renderDistanceChart() {
       const svg = document.getElementById("distance-chart");
       if (!svg) return;
@@ -8836,6 +8906,7 @@
     });
 
     renderUpcomingRaces();
+    renderThousandKmGoal();
     renderDistanceChart();
     renderElevationChart();
     renderWeeklyDistanceChart();
