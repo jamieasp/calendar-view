@@ -857,6 +857,13 @@
       font-weight: 800;
     }
     .thousand-km-goal-stats strong { font-size: 1.18em; }
+    .thousand-km-goal-factoid {
+      margin: 15px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 750;
+      font-style: italic;
+    }
     .chart-axis,
     .chart-grid {
       stroke: #ded6c8;
@@ -1492,6 +1499,16 @@
           <div class="thousand-km-goal-fill" id="thousand-km-goal-fill"></div>
         </div>
         <p class="thousand-km-goal-stats"><span><strong id="thousand-km-done">0</strong> km done</span><span><strong id="thousand-km-left">1,000</strong> km left</span><span><strong id="thousand-km-daily">0</strong> km/day needed</span></p>
+        <p class="thousand-km-goal-factoid" id="thousand-km-factoid"></p>
+      </div>
+      <div class="thousand-km-goal" id="thirty-vertical-goal" aria-label="2026 30 vertical kilometre running goal">
+        <p class="thousand-km-goal-kicker">2026 elevation goal</p>
+        <h3><span id="thirty-vertical-percent">0%</span> to 30 vertical km</h3>
+        <div class="thousand-km-goal-bar" role="progressbar" aria-label="Progress toward 30 vertical kilometre running goal" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0">
+          <div class="thousand-km-goal-fill" id="thirty-vertical-goal-fill"></div>
+        </div>
+        <p class="thousand-km-goal-stats"><span><strong id="thirty-vertical-done">0</strong> vertical km done</span><span><strong id="thirty-vertical-left">30</strong> km left</span><span><strong id="thirty-vertical-daily">0</strong> km/day needed</span></p>
+        <p class="thousand-km-goal-factoid" id="thirty-vertical-factoid"></p>
       </div>
       <div class="chart-header">
         <h2 id="distance-chart-title">Cumulative running distance</h2>
@@ -8067,6 +8084,7 @@
       document.getElementById("thousand-km-percent").textContent = `${percent.toFixed(1)}%`;
       document.getElementById("thousand-km-done").textContent = fmt.format(completed);
       document.getElementById("thousand-km-left").textContent = fmt.format(remaining);
+      document.getElementById("thousand-km-factoid").textContent = `That’s ${Math.floor(completed / 42.195)} full marathons’ worth of running.`;
       const now = new Date();
       const nextYear = new Date(2027, 0, 1);
       const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
@@ -8076,6 +8094,29 @@
       progress.setAttribute("aria-valuenow", completed.toFixed(1));
       progress.setAttribute("aria-valuetext", `${fmt.format(completed)} kilometres completed; ${fmt.format(remaining)} kilometres remaining; ${percent.toFixed(1)} percent`);
       requestAnimationFrame(() => { document.getElementById("thousand-km-goal-fill").style.width = `${percent}%`; });
+    }
+
+    function renderVerticalGoal() {
+      const target = 30;
+      const completed = Object.entries(runElevations)
+        .filter(([date]) => date.startsWith("2026-"))
+        .reduce((sum, [, elevation]) => sum + Number(elevation || 0), 0) / 1000;
+      const remaining = Math.max(0, target - completed);
+      const percent = Math.min(100, (completed / target) * 100);
+      const now = new Date();
+      const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      const daysLeft = Math.max(1, Math.ceil((new Date(2027, 0, 1) - tomorrow) / 86400000));
+      const fmt = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 1 });
+      document.getElementById("thirty-vertical-percent").textContent = `${percent.toFixed(1)}%`;
+      document.getElementById("thirty-vertical-done").textContent = fmt.format(completed);
+      document.getElementById("thirty-vertical-left").textContent = fmt.format(remaining);
+      document.getElementById("thirty-vertical-daily").textContent = (remaining / daysLeft).toFixed(1);
+      document.getElementById("thirty-vertical-factoid").textContent = `That’s ${Math.floor(completed / 10)}× the typical 10 km cruising altitude of a jumbo jet.`;
+      const goal = document.getElementById("thirty-vertical-goal");
+      const progress = goal.querySelector('[role="progressbar"]');
+      progress.setAttribute("aria-valuenow", completed.toFixed(2));
+      progress.setAttribute("aria-valuetext", `${fmt.format(completed)} vertical kilometres completed; ${fmt.format(remaining)} kilometres remaining; ${percent.toFixed(1)} percent`);
+      requestAnimationFrame(() => { document.getElementById("thirty-vertical-goal-fill").style.width = `${percent}%`; });
     }
 
     function renderDistanceChart() {
@@ -8922,6 +8963,7 @@
 
     renderUpcomingRaces();
     renderThousandKmGoal();
+    renderVerticalGoal();
     renderDistanceChart();
     renderElevationChart();
     renderWeeklyDistanceChart();
