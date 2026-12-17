@@ -1,14 +1,7 @@
 {
- "updated": "2026-12-16T06:52:19Z",
+ "updated": "2026-12-17T06:51:06Z",
  "source": "Training Tilt — Matt Buck, Running Adventures",
  "days": {
-  "2026-12-16": [
-   {
-    "title": "Functional Core",
-    "detail": "CLICK ON VIDEO TAB FOR DEMONSTRATION OF MOVEMENT.\n•Warm-Up:\n• World's Greatest Stretch – 4 per side, hold 10 seconds per position\n• Reverse Lunge with Knee Drive – 2 x 10 per leg\n•Main Set:\n1. Side Plank Hard (do Side Plank Easy if needed) – 2 x 45 seconds per side\n2. Plank – 3 x 45-second hold\n3. Dumbbell Under Core Move – 3 x 12 (can use any weight if you don't have a dumbbell)\n4. Romanian Deadlift – 3 x 10 (dumbbells or bodyweight)\n•Cool-Down:\n• Soleus Stretch – Hold 30 seconds per leg\n• Scorpion Stretch – 10 slow reps (5 per side)",
-    "url": "https://runningadventures.trainingtiltapp.com/Membership/Dashboard/Member"
-   }
-  ],
   "2026-12-17": [
    {
     "title": "Ankle/Calf/Achilles Strengthening",
@@ -36,15 +29,7 @@
     "url": "https://runningadventures.trainingtiltapp.com/Membership/Dashboard/Member"
    },
    {
-    "title": "10 km | Easy pace",
-    "detail": "Easy pace for distance.\nThis is exactly as it says, it should feel very easy, almost too easy. These runs are used as recovery runs or pre/post a big race or challenge.",
-    "url": "https://runningadventures.trainingtiltapp.com/Membership/Dashboard/Member",
-    "rpe": 3
-   }
-  ],
-  "2026-12-20": [
-   {
-    "title": "27 km | Ultra pace",
+    "title": "21 km | Ultra pace",
     "detail": "Ultra pace (preferably on trails - walk the hills)\nThis is a pace to aim for during long runs when training for your ultra. This pace is will seem slow as it basically takes into account the fact that you will be both running and walking. It's essentially a 'keep moving' pace and is more aimed at stopping you going too fast than anything else.",
     "url": "https://runningadventures.trainingtiltapp.com/Membership/Dashboard/Member",
     "rpe": 5
@@ -60,33 +45,26 @@
   ],
   "2026-12-23": [
    {
+    "title": "Functional Core",
+    "detail": "CLICK ON VIDEO TAB FOR DEMONSTRATION OF MOVEMENT.\n•Warm-Up:\n• World's Greatest Stretch – 4 per side, hold 10 seconds per position\n• Reverse Lunge with Knee Drive – 2 x 10 per leg\n•Main Set:\n1. Side Plank Hard (do Side Plank Easy if needed) – 2 x 45 seconds per side\n2. Plank – 3 x 45-second hold\n3. Dumbbell Under Core Move – 3 x 12 (can use any weight if you don't have a dumbbell)\n4. Romanian Deadlift – 3 x 10 (dumbbells or bodyweight)\n•Cool-Down:\n• Soleus Stretch – Hold 30 seconds per leg\n• Scorpion Stretch – 10 slow reps (5 per side)",
+    "url": "https://runningadventures.trainingtiltapp.com/Membership/Dashboard/Member"
+   },
+   {
     "title": "10 km | Easy pace",
     "detail": "Easy pace for distance.\nThis is exactly as it says, it should feel very easy, almost too easy. These runs are used as recovery runs or pre/post a big race or challenge.",
     "url": "https://runningadventures.trainingtiltapp.com/Membership/Dashboard/Member",
     "rpe": 3
    }
   ],
-  "2026-12-27": [
+  "2026-12-26": [
    {
-    "title": "30 km | Ultra pace",
+    "title": "21 km | Ultra pace",
     "detail": "Ultra pace (preferably on trails - walk the hills)\nThis is a pace to aim for during long runs when training for your ultra. This pace is will seem slow as it basically takes into account the fact that you will be both running and walking. It's essentially a 'keep moving' pace and is more aimed at stopping you going too fast than anything else.",
     "url": "https://runningadventures.trainingtiltapp.com/Membership/Dashboard/Member",
     "rpe": 5
    }
   ],
-  "2026-12-28": [
-   {
-    "title": "Quad-Focused Strength & Power",
-    "detail": "CLICK ON VIDEO TAB FOR DEMONSTRATION OF MOVEMENT.\nWarm-Up:\n• A Skips – 2 x 30 seconds\n• High Knees – 2 x 30 seconds\n• World's Greatest Stretch – 3 reps per side\nMain Workout:\n1. Cyclist Squat– 4 x 10 reps (weighted if possible)\n2. FFE Split Squat– 3 x 10 reps per leg\n3. Lunge Pulse– 3 x 12 reps per leg\n4. Squat Jumps– 3 x 15 reps (explosive movement for power)\n5. Reverse Lunge(TRX or bodyweight) – 3 x 10 reps per leg\nCore Finisher:\n• Plank Jacks – 3 x 20 seconds\n• Side Plank (easy or hard) – 2 x 20 seconds per side\nCool Down:\n• Couch Stretch – 30 seconds per leg\n• Soleus Stretch – 30 seconds per side\n• Foam Roll Quads",
-    "url": "https://runningadventures.trainingtiltapp.com/Membership/Dashboard/Member"
-   }
-  ],
   "2026-12-29": [
-   {
-    "title": "Ankle/Calf/Achilles Strengthening - lower impact",
-    "detail": "Calf raises each leg x 20\nJump on the spot x 30\nJump on the spot each leg x 10\nJump left/right x 10 each leg\nJump forward/backwards x 10 each leg\nSquat x 10\nLunge x 8 each leg\nRoll calfs",
-    "url": "https://runningadventures.trainingtiltapp.com/Membership/Dashboard/Member"
-   },
    {
     "title": "5 km | Easy pace",
     "detail": "Easy pace for distance.\nThis is exactly as it says, it should feel very easy, almost too easy. These runs are used as recovery runs or pre/post a big race or challenge.",
@@ -94,11 +72,12 @@
     "rpe": 3
    }
   ],
-  "2026-12-30": [
+  "2026-12-31": [
    {
-    "title": "Functional Core",
-    "detail": "CLICK ON VIDEO TAB FOR DEMONSTRATION OF MOVEMENT.\n•Warm-Up:\n• World's Greatest Stretch – 4 per side, hold 10 seconds per position\n• Reverse Lunge with Knee Drive – 2 x 10 per leg\n•Main Set:\n1. Side Plank Hard (do Side Plank Easy if needed) – 2 x 45 seconds per side\n2. Plank – 3 x 45-second hold\n3. Dumbbell Under Core Move – 3 x 12 (can use any weight if you don't have a dumbbell)\n4. Romanian Deadlift – 3 x 10 (dumbbells or bodyweight)\n•Cool-Down:\n• Soleus Stretch – Hold 30 seconds per leg\n• Scorpion Stretch – 10 slow reps (5 per side)",
-    "url": "https://runningadventures.trainingtiltapp.com/Membership/Dashboard/Member"
+    "title": "5 km | Easy pace",
+    "detail": "Easy pace for distance.\nThis is exactly as it says, it should feel very easy, almost too easy. These runs are used as recovery runs or pre/post a big race or challenge.",
+    "url": "https://runningadventures.trainingtiltapp.com/Membership/Dashboard/Member",
+    "rpe": 3
    }
   ]
  }
