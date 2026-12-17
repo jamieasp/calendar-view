@@ -1,4 +1,5 @@
 {
+  "id": "/calendar-view/",
   "name": "ClawjCal",
   "short_name": "ClawjCal",
   "description": "Jamie’s running, race, travel, and training calendar.",
@@ -7,7 +8,6 @@
   "display": "standalone",
   "background_color": "#f6f2ea",
   "theme_color": "#ffe24d",
-  "orientation": "portrait",
   "icons": [
     {
       "src": "icon-192.png",

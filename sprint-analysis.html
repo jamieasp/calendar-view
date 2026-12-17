@@ -283,6 +283,7 @@
     <header>
       <div class="topbar">
         <div class="pills">
+          <a class="btn" href="./" style="text-decoration:none">← ClawjCal</a>
           <span class="pill mono">PXL_20261212_130403886.mp4</span>
           <span class="pill">60 fps → 30 fps (0.5× Slow-Mo Confirmed)</span>
           <span class="pill">Left side = nearest camera (armband &amp; watch)</span>
@@ -482,7 +483,7 @@
   </div>
 
   <!-- Lightbox Modal -->
-  <div id="lightbox" class="lb" role="dialog" aria-modal="true">
+  <div id="lightbox" class="lb" role="dialog" aria-modal="true" aria-labelledby="lb-title" aria-hidden="true">
     <div class="lb-box">
       <div class="lb-head">
         <div class="lb-title">
@@ -499,13 +500,22 @@
   <script>
     const frameSrc = (key) => `media/sprint/${key}.webp`;
 
-    // Theme toggle
+    // Theme toggle (persisted)
+    const THEME_KEY = 'clawj-sprint-theme';
+    try {
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        document.documentElement.setAttribute('data-theme', savedTheme);
+      }
+    } catch {}
     document.getElementById('theme-toggle').addEventListener('click', () => {
       const root = document.documentElement;
       const cur = root.getAttribute('data-theme');
       const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
       const isDark = cur ? cur === 'dark' : prefersDark;
-      root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      const next = isDark ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem(THEME_KEY, next); } catch {}
     });
 
     const cycle = [
@@ -664,15 +674,28 @@
 
     // Lightbox
     const lb = document.getElementById('lightbox');
+    const lbClose = document.getElementById('lb-close');
+    let lbTrigger = null;
     function openLightbox(key, ts, title, caption) {
+      lbTrigger = document.activeElement;
       document.getElementById('lb-img').src = frameSrc(key);
       document.getElementById('lb-ts').textContent = ts;
       document.getElementById('lb-title').textContent = title;
       document.getElementById('lb-cap').textContent = caption;
       lb.classList.add('open');
+      lb.setAttribute('aria-hidden', 'false');
+      lbClose.focus();
     }
-    function closeLightbox() { lb.classList.remove('open'); }
-    document.getElementById('lb-close').addEventListener('click', closeLightbox);
+    function closeLightbox() {
+      if (!lb.classList.contains('open')) return;
+      lb.classList.remove('open');
+      lb.setAttribute('aria-hidden', 'true');
+      if (lbTrigger && typeof lbTrigger.focus === 'function' && lbTrigger.isConnected) {
+        lbTrigger.focus();
+      }
+      lbTrigger = null;
+    }
+    lbClose.addEventListener('click', closeLightbox);
     lb.addEventListener('click', (e) => { if (e.target === lb) closeLightbox(); });
 
     // Scrubber
@@ -747,7 +770,11 @@
     document.getElementById('btn-next').addEventListener('click', () => { stopPlay(); renderFrame(curPos + 1); });
     scrubRange.addEventListener('input', (e) => { stopPlay(); renderFrame(Number(e.target.value)); });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'Escape') { closeLightbox(); return; }
+      const target = e.target;
+      const tag = target && target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (target && target.isContentEditable)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === 'ArrowLeft') { stopPlay(); renderFrame(curPos - 1); }
       if (e.key === 'ArrowRight') { stopPlay(); renderFrame(curPos + 1); }
     });

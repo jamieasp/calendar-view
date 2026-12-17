@@ -29,13 +29,15 @@ SUUNTOOL = WORKSPACE / "bin" / "suuntool"
 INDEX = REPO / "index.html"
 HEALTH_DATA = REPO / "health-data.json"
 DATA_DIR = WORKSPACE / "data" / "suunto"
-FRESH_NDJSON = DATA_DIR / "workouts_2026_fresh.ndjson"
+MIN_YEAR = 2026
+YEAR = dt.datetime.now(dt.UTC).year
+END_YEAR = max(MIN_YEAR, YEAR)
+FRESH_NDJSON = DATA_DIR / f"workouts_{END_YEAR}_fresh.ndjson"
 SUUNTO_STREAM_TIMEOUT_SECONDS = 150
 RUN_ACTIVITY_IDS = {1, 22}
-YEAR = 2026
 HEALTH_START = "2025-11-01"
-BEDTIME_START = "2026-01-01"
-BEDTIME_END = "2027-01-02"
+BEDTIME_START = f"{MIN_YEAR}-01-01"
+BEDTIME_END = f"{END_YEAR + 1}-01-02"
 TRT_DATE = dt.date(2026, 3, 9)
 VIRUS_DATE = dt.date(2026, 3, 19)
 TURMERIC_DATE = dt.date(2026, 5, 27)
@@ -137,6 +139,7 @@ def load_running_totals() -> tuple[dict[str, int], dict[str, int], list[dict[str
         *sorted((DATA_DIR / "pages").glob("workouts_offset_*.json")),
         DATA_DIR / "workouts_all.ndjson",
         DATA_DIR / "workouts_since_2025-06-18.ndjson",
+        *sorted(p for p in DATA_DIR.glob("workouts_*_fresh.ndjson") if p != FRESH_NDJSON),
         FRESH_NDJSON,
     ]
     for source in sources:
@@ -161,16 +164,18 @@ def load_running_totals() -> tuple[dict[str, int], dict[str, int], list[dict[str
         # A zero-distance record cannot have an actual pace: never infer one.
         if distance_m <= 0 or elevation_m < 0 or total_time_s <= 0:
             continue
-        day = dt.datetime.fromtimestamp(start_ms / 1000, dt.UTC).date().isoformat()
+        day_date = dt.datetime.fromtimestamp(start_ms / 1000, dt.UTC).date()
+        day = day_date.isoformat()
         distance_km = distance_m / 1000
         activities.append({
             "id": str(key), "date": day, "startedAt": int(start_ms),
             "distance": round(distance_km, 3), "elevation": round(elevation_m, 1),
             "pace": round(total_time_s / 60 / distance_km, 3),
         })
-        # Calendar distance and elevation stay scoped to the displayed year, while
-        # pace distribution retains every available historical run.
-        if day.startswith(f"{YEAR}-"):
+        # Calendar distance and elevation retain MIN_YEAR..END_YEAR so 2027
+        # accumulates alongside 2026 without dropping earlier data, while pace
+        # distribution retains every available historical run.
+        if MIN_YEAR <= day_date.year <= END_YEAR:
             daily_km[day] += distance_km
             daily_ascent_m[day] += elevation_m
 
@@ -245,6 +250,7 @@ def load_suunto_long_run_dates(start: dt.date) -> set[dt.date]:
         *sorted((DATA_DIR / "pages").glob("workouts_offset_*.json")),
         DATA_DIR / "workouts_all.ndjson",
         DATA_DIR / "workouts_since_2025-06-18.ndjson",
+        *sorted(p for p in DATA_DIR.glob("workouts_*_fresh.ndjson") if p != FRESH_NDJSON),
         FRESH_NDJSON,
     ]
     for source in sources:
@@ -329,11 +335,11 @@ def serialize_points(points: list[tuple[dt.date, float]]) -> list[dict[str, floa
 
 def build_health_chart_data() -> dict:
     start = dt.date.fromisoformat(HEALTH_START)
-    rhr_payload = run_json(["ghealth", "data", "daily-resting-heart-rate", "list", "--from", HEALTH_START, "--limit", "500"])
-    hrv_payload = run_json(["ghealth", "data", "daily-heart-rate-variability", "list", "--from", HEALTH_START, "--limit", "500"])
-    breathing_payload = run_json(["ghealth", "data", "daily-respiratory-rate", "list", "--from", HEALTH_START, "--limit", "500"])
-    exercise_payload = run_json(["ghealth", "data", "exercise", "list", "--from", HEALTH_START, "--limit", "1200"])
-    bf_payload = run_json(["ghealth", "data", "body-fat", "list", "--from", HEALTH_START, "--limit", "500"])
+    rhr_payload = run_json(["ghealth", "data", "daily-resting-heart-rate", "list", "--from", HEALTH_START, "--limit", "2000"])
+    hrv_payload = run_json(["ghealth", "data", "daily-heart-rate-variability", "list", "--from", HEALTH_START, "--limit", "2000"])
+    breathing_payload = run_json(["ghealth", "data", "daily-respiratory-rate", "list", "--from", HEALTH_START, "--limit", "2000"])
+    exercise_payload = run_json(["ghealth", "data", "exercise", "list", "--from", HEALTH_START, "--limit", "4000"])
+    bf_payload = run_json(["ghealth", "data", "body-fat", "list", "--from", HEALTH_START, "--limit", "2000"])
     rhr_points = load_metric_points(rhr_payload, "beatsPerMinute", start)
     hrv_points = load_metric_points(hrv_payload, "averageHeartRateVariabilityMilliseconds", start)
     breathing_points = load_metric_points(breathing_payload, "breathsPerMinute", start)
@@ -397,7 +403,7 @@ def bedtime_day_and_minutes(start_iso: str) -> tuple[str, int, str] | None:
     else:
         bedtime_day = local_day
         minutes_since_2100 = minutes_of_day - 21 * 60
-    if bedtime_day.year != YEAR:
+    if bedtime_day.year < MIN_YEAR or bedtime_day.year > END_YEAR:
         return None
     return bedtime_day.isoformat(), max(0, minutes_since_2100), start.strftime("%H:%M")
 
@@ -408,7 +414,7 @@ def load_bedtimes() -> tuple[dict[str, int], dict[str, str]]:
     Values are minutes since 21:00 local time so 01:00 correctly sorts later
     than 23:00. If multiple sleep records map to one evening, keep the longest.
     """
-    payload = run_json(["ghealth", "data", "sleep", "list", "--from", BEDTIME_START, "--to", BEDTIME_END, "--limit", "800"])
+    payload = run_json(["ghealth", "data", "sleep", "list", "--from", BEDTIME_START, "--to", BEDTIME_END, "--limit", "2000"])
     candidates: dict[str, tuple[int, str, int]] = {}
     for point in payload.get("dataPoints", []):
         start_iso = point.get("start")
@@ -495,6 +501,10 @@ def update_index(run_distances: dict[str, int], run_elevations: dict[str, int], 
         "stretch-streak",
         "const bedtimes =",
         "renderBedtimeHeatmap();",
+        "const WorkoutAudio =",
+        "function resolveEndLabels(",
+        "function renderRunProfileChart()",
+        "window.clawjcalActuals =",
     ]
     missing = [needle for needle in required_dynamic_consumers if needle not in html]
     if missing:

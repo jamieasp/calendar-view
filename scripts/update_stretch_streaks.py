@@ -20,7 +20,9 @@ REPO = Path(__file__).resolve().parents[1]
 WORKSPACE = REPO.parent
 INDEX = REPO / "index.html"
 LOG = WORKSPACE / "memory" / "stretch-reminders.md"
-YEAR = 2026
+MIN_YEAR = 2026
+YEAR = dt.datetime.now(dt.UTC).year
+END_YEAR = max(MIN_YEAR, YEAR)
 
 ROW_RE = re.compile(r"^\|\s*(?P<id>[^|]+?)\s*\|\s*(?P<sent_utc>[^|]*?)\s*\|\s*(?P<sent_local>[^|]*?)\s*\|\s*(?P<status>[^|]*?)\s*\|\s*(?P<done_utc>[^|]*?)\s*\|\s*(?P<latency>[^|]*?)\s*\|\s*(?P<text>.*?)\s*\|\s*$")
 REMINDER_DATE_RE = re.compile(r"stretch_(\d{8})t?", re.I)
@@ -61,7 +63,7 @@ def stretched_dates() -> set[dt.date]:
         if not is_done:
             continue
         day = local_date_from_row(row)
-        if day and day.year == YEAR:
+        if day and MIN_YEAR <= day.year <= END_YEAR:
             dates.add(day)
     return dates
 
@@ -69,8 +71,8 @@ def stretched_dates() -> set[dt.date]:
 def build_streaks(dates: set[dt.date]) -> dict[str, int]:
     streaks: dict[str, int] = {}
     current = 0
-    day = dt.date(YEAR, 1, 1)
-    end = dt.date(YEAR, 12, 31)
+    day = dt.date(MIN_YEAR, 1, 1)
+    end = dt.date(END_YEAR, 12, 31)
     while day <= end:
         if day in dates:
             current += 1

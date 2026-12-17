@@ -4,7 +4,9 @@ ClawjCal is a responsive, installable whole-year calendar and training dashboard
 
 **https://jamieasp.github.io/calendar-view/**
 
-It is a static web app: the main interface and event data live in `index.html`, with health data loaded from an adjacent JSON file. No server-side application is required.
+It is a static web app: the main interface and event data live in `index.html`, with health data loaded from `health-data.json` and coach workouts from `coach-plan.json` (overlaid with actual Suunto run adherence via `coach-cap.js`). No server-side application is required.
+
+> **For automated agents (including OpenClaw):** read [`AGENTS.md`](AGENTS.md) before editing `index.html` or `scripts/` — it documents required regex anchors, flat `events` formatting, and architecture conventions so updates don't break sync scripts or revert upgrades.
 
 ## Main navigation
 
@@ -20,52 +22,51 @@ On smaller screens the app is optimised for one-handed use; on larger screens th
 
 ## Header controls
 
-- **Desktop-year icon** — opens `/calendar-view/desktop.html`, a whole-year desktop view with months in rows and Monday-first weekday columns.
+- **Chamonix icon** — opens `chamonix.html`, a Chamonix Home Base rental/buy shortlist with area bands, budget filters, and a local listing tray.
+- **Desktop-year icon** — opens `desktop.html`, a whole-year desktop view with a 2026/2027 year switcher, months in rows, and Monday-first weekday columns.
 - **Copy icon** — copies the current calendar URL to the clipboard.
-- **Refresh icon** — performs a hard refresh by clearing service-worker registrations/caches before reloading.
+- **Refresh icon** — when online, updates the service worker, clears stale caches, and performs a clean reload (stripping any `?refresh=` query parameter on load).
 
-## Calendar and event model
+## Calendar, coach overlay, and companion pages
 
-Events are embedded in the `events` array in `index.html`. Each event has a stable `syncId`, start date, optional end date, status, display titles, metadata, and optional URL. Statuses drive the visual treatment and include trips, races, upcoming items, interesting/considered items, completed items, cancelled items, and injuries.
+Events are embedded in the `events` array in `index.html`. Each event has a stable `syncId`, start date, optional end date, optional `startTime`/`endTime`/`timeZone`, status, display titles, metadata, location, and optional URLs. Statuses drive the visual treatment and include trips, upcoming items, interesting/considered items, completed items, cancelled items, school holidays, and injuries.
 
-`desktop.html` loads its event data from `index.html` at runtime, so there is only one calendar data source to maintain.
+- `desktop.html` loads its event data from `index.html` at runtime, so there is only one calendar data source to maintain.
+- `coach-cap.js` reads `coach-plan.json` (synced externally from Training Tilt) and adds a **🧢** coach-session badge to planned days; tapping it opens a modal with notes, PPE, and a link to Training Tilt.
+- `sprint-analysis.html` provides an interactive frame-by-frame sprint mechanics breakdown backed by `media/sprint/*.webp`.
+- `chamonix.html` provides the Chamonix rental/buy home-base shortlist.
 
 Calendar behaviour includes:
 
-- Current-year calendar rendering with future months and an expandable earlier-history view.
-- Optional 2027 continuation.
-- Monday-first weeks and event spans across days/weeks.
-- Clickable event links where a URL is available.
-- Daily Suunto run-distance labels.
+- Default recent/upcoming window with expandable earlier and later months through 2027.
+- Monday-first weeks and stable-lane event spans across days/weeks.
+- Clickable event links where a valid `http://`/`https://` URL is available.
+- Daily Suunto run-distance labels and monthly totals.
 - **🧘 stretch badges** from the stretch log; the streak number appears on the latest day of a contiguous streak.
 - **💪 strength/abs badges** combining manual strength/abs entries with Suunto gym sessions; the same latest-day numbering convention is used.
 - A separate press-up score badge when a completed press-up session has been logged.
 
 ## Races
 
-The race panels are generated from calendar events marked as races. They show:
+The race panels are generated from calendar events marked as races and include a compact UTMB runner profile bar linking to Jamie's UTMB page. They show:
 
-- Upcoming race countdowns.
-- Considered-race entries and registration links.
-- Distance, elevation, location, date, and other event metadata.
-- Last-checked/watched labels where present.
-- Automatic race-title styling, with explicit `race: false` available for trail-run ideas that are not races.
+- Completed races with verified finish times, ranks, categories, and results/race links.
+- Upcoming race countdowns and details links.
+- Considered-race entries with registration links and watched/last-checked labels where present.
+- Distance, elevation, structured location, date (with year when outside the current year), and partner tags.
+- Automatic race-title styling (guarded against `pre-race` false positives), with explicit `race: false` available for non-race trail runs.
 
 ## Charts and health dashboard
 
-The Charts area contains SVG-based visualisations and year filters:
+The Charts area contains SVG-based visualisations with dynamic year filters:
 
-- Resting heart rate, HRV, body fat, weight, and other health panels from `health-data.json`.
-- Latest-value labels and percentiles where supplied by the health dataset.
-- Cumulative running distance through the year.
-- Cumulative elevation gain.
-- Daily running-distance histogram with All/2024/2025/2026 filters.
-- Daily elevation-gain histogram with the same year filters.
-- Pace-per-run histogram, with the latest run highlighted.
-- GitHub-style daily running-distance heatmap.
-- GitHub-style daily elevation-gain heatmap.
-- Stretch-consistency heatmap.
-- Bedtime heatmap, where darker cells represent later bedtimes.
+- Resting heart rate, HRV, RHR/HRV, breathing rate, and body fat panels from `health-data.json`, with latest-value badges and percentiles.
+- Annual running distance and vertical elevation goal cards with daily pace needed and year-end finale status.
+- Cumulative running distance (with 1,000 km target) and cumulative elevation gain (with 30,000 m target), using collision-avoiding right-gutter end labels.
+- Weekly running distance bars with tap-to-inspect date ranges and totals.
+- Daily running-distance, daily elevation-gain, and pace-per-run histograms.
+- Dual-mode **Run profile** chart (**Scatter** default and equilateral **Triangle** toggle) with year/outlier filters and tap-to-inspect readouts.
+- Horizontally scrollable GitHub-style heatmaps (distance, elevation, stretch, strength, and bedtime) with colour legends and tap-to-inspect readouts.
 
 Charts are drawn in-browser and remain usable without a charting framework.
 
@@ -73,15 +74,12 @@ Charts are drawn in-browser and remain usable without a charting framework.
 
 The Train area contains the current workout library and interactive timers:
 
-- Warm-up and strength blocks with exercise descriptions, sets, reps, sides, and rest guidance.
-- Stretch block including calf stretch, 90/90/deer stretch, hamstring stretch, runner’s lunge, deep squat, windshield wipers, sleeping pigeon, supine figure four, cobra flow, and cossack squat.
-- Abs/core circuit with timed work and rest intervals.
-- Reusable interval timers generated from `data-seconds` and `data-rest-seconds` attributes.
-- Spoken timer cues designed to keep the session usable while moving; the implementation includes Android timer/speech handling to reduce background-timer problems.
-- Press-up ladder: start/pause/reset controls, rep progression, rest timing, last-completed-set scoring, and local history.
-- Fartlek session: guided running intervals with start/reset controls, spoken phase prompts, and current/next interval display.
+- Stretches (including pelvic tilt details), Matt's strengthening warm-up checklist, abs/core circuit, and safe abs.
+- Reusable wall-clock interval timers generated from `data-seconds` and `data-rest-seconds` attributes (with `×2` two-sided support).
+- Press-up ladder: start/stop controls, rep progression, rest timing, last-completed-set scoring, and local history (stored in `localStorage`).
+- Fartlek session and 180 spm cadence metronome: wall-clock timing with a background-resilient audio keepalive (`AudioContext` + looping near-silent `<audio>` + `MediaSession` + `WakeLock`) and spoken/beep cues.
 
-Press-up history is stored locally in the browser (`localStorage`); it is not uploaded.
+> **Android tip:** For best screen-off reliability during Fartlek and cadence sessions, set **Settings → Apps → Chrome (and ClawjCal if listed) → Battery → Unrestricted**.
 
 ## Progressive Web App and offline behaviour
 
@@ -89,10 +87,8 @@ The app includes:
 
 - `manifest.webmanifest` with install metadata and icons.
 - Standard, maskable, Apple-touch, and favicon assets.
-- `sw.js` service worker for installation caching and network-first loading with cached fallback.
-- A refresh control that clears old service-worker registrations/caches when a deployment is not appearing because of browser caching.
-
-The encrypted notes file is fetched separately and is not part of the static service-worker asset list.
+- `sw.js` service worker with network-first loading, cache refresh on successful responses, and offline fallback.
+- A refresh control that updates the service worker and clears stale caches when online before reloading.
 
 ## Data and maintenance scripts
 
@@ -145,7 +141,7 @@ Before committing frontend changes, perform at least:
 node --check /tmp/relevant-script.js
 ```
 
-For full UI verification, load the app in a browser, check the five navigation tabs, test the refresh control,.
+For full UI verification, load the app in a browser, check the five navigation tabs, and test the refresh control.
 
 ## Deployment
 

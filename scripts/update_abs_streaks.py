@@ -25,8 +25,10 @@ INDEX = REPO / "index.html"
 LOG = WORKSPACE / "memory" / "abs-workouts.md"
 SUUNTOOL = WORKSPACE / "bin" / "suuntool"
 DATA_DIR = WORKSPACE / "data" / "suunto"
-FRESH_NDJSON = DATA_DIR / "workouts_2026_fresh.ndjson"
-YEAR = 2026
+MIN_YEAR = 2026
+YEAR = dt.datetime.now(dt.UTC).year
+END_YEAR = max(MIN_YEAR, YEAR)
+FRESH_NDJSON = DATA_DIR / f"workouts_{END_YEAR}_fresh.ndjson"
 # Suunto activityId 23 is GYM, the activity currently used for strength training.
 SUUNTO_STRENGTH_ACTIVITY_IDS = {23}
 
@@ -114,10 +116,11 @@ def suunto_strength_dates() -> set[dt.date]:
     dates: set[dt.date] = set()
     seen: dict[str, dict] = {}
     sources = [
-        FRESH_NDJSON,
-        DATA_DIR / "workouts_since_2025-06-18.ndjson",
-        DATA_DIR / "workouts_all.ndjson",
         DATA_DIR / "pages" / "workouts_offset_0.json",
+        DATA_DIR / "workouts_all.ndjson",
+        DATA_DIR / "workouts_since_2025-06-18.ndjson",
+        *sorted(p for p in DATA_DIR.glob("workouts_*_fresh.ndjson") if p != FRESH_NDJSON),
+        FRESH_NDJSON,
     ]
     for source in sources:
         for workout in iter_workouts_from_file(source) or []:
@@ -132,7 +135,7 @@ def suunto_strength_dates() -> set[dt.date]:
         if not start_ms:
             continue
         day = dt.datetime.fromtimestamp(start_ms / 1000, dt.UTC).date()
-        if day.year == YEAR:
+        if MIN_YEAR <= day.year <= END_YEAR:
             dates.add(day)
     return dates
 
@@ -151,7 +154,7 @@ def manual_abs_dates() -> set[dt.date]:
         if row.get("status", "").lower() != "done":
             continue
         day = local_date_from_row(row)
-        if day and day.year == YEAR:
+        if day and MIN_YEAR <= day.year <= END_YEAR:
             dates.add(day)
     return dates
 
@@ -163,8 +166,8 @@ def workout_dates() -> set[dt.date]:
 def build_streaks(dates: set[dt.date]) -> dict[str, int]:
     streaks: dict[str, int] = {}
     current = 0
-    day = dt.date(YEAR, 1, 1)
-    end = dt.date(YEAR, 12, 31)
+    day = dt.date(MIN_YEAR, 1, 1)
+    end = dt.date(END_YEAR, 12, 31)
     while day <= end:
         if day in dates:
             current += 1

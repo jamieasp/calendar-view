@@ -55,6 +55,7 @@ class SourceEvent:
     start_time: str | None
     end_time: str | None
     location: str | None
+    time_zone: str | None
     race: bool
 
     @property
@@ -97,8 +98,9 @@ class SourceEvent:
             },
         }
         if self.start_time:
-            body["start"] = {"dateTime": f"{self.start}T{self.start_time}:00", "timeZone": "Europe/London"}
-            body["end"] = {"dateTime": f"{self.end or self.start}T{self.end_time or self.start_time}:00", "timeZone": "Europe/London"}
+            tz = self.time_zone or "Europe/London"
+            body["start"] = {"dateTime": f"{self.start}T{self.start_time}:00", "timeZone": tz}
+            body["end"] = {"dateTime": f"{self.end or self.start}T{self.end_time or self.start_time}:00", "timeZone": tz}
         else:
             body["start"] = {"date": self.start}
             body["end"] = {"date": self.google_end_exclusive}
@@ -121,7 +123,7 @@ def extract_events() -> list[SourceEvent]:
     events: list[SourceEvent] = []
     for obj in objects:
         raw: dict[str, str] = {}
-        for key in ["syncId", "start", "end", "startTime", "endTime", "location", "status", "title", "listTitle", "meta"]:
+        for key in ["syncId", "start", "end", "startTime", "endTime", "timeZone", "location", "status", "title", "listTitle", "meta"]:
             m = re.search(rf'{key}:\s*"((?:[^"\\]|\\.)*)"', obj)
             if m:
                 raw[key] = js_string(m.group(1))
@@ -146,6 +148,7 @@ def extract_events() -> list[SourceEvent]:
                 start_time=raw.get("startTime"),
                 end_time=raw.get("endTime"),
                 location=raw.get("location"),
+                time_zone=raw.get("timeZone"),
                 race="race: true" in obj,
             )
         )

@@ -21,6 +21,7 @@ import json
 import pathlib
 import re
 import sys
+from zoneinfo import ZoneInfo
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 LOG_FILE  = REPO.parent / "memory" / "pressup_log.json"
@@ -80,7 +81,7 @@ def main() -> None:
         if args.date:
             date_str = args.date
         else:
-            london = datetime.timezone(datetime.timedelta(hours=1))  # BST; UTC+1 in summer
+            london = ZoneInfo("Europe/London")
             date_str = datetime.datetime.now(tz=london).strftime("%Y-%m-%d")
 
         old = log.get(date_str, 0)
