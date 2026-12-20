@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T10:36:12.717685+00:00",
+  "generatedAt": "2026-12-20T07:01:00.419302+00:00",
   "start": "2025-11-01",
   "eventMarkers": [
     {
@@ -1696,9 +1696,13 @@
         {
           "date": "2026-12-19",
           "value": 59.0
+        },
+        {
+          "date": "2026-12-20",
+          "value": 61.0
         }
       ],
-      "latestPercentile": 69.9
+      "latestPercentile": 40.8
     },
     {
       "kind": "HRV",
@@ -3330,9 +3334,13 @@
         {
           "date": "2026-12-19",
           "value": 43.65
+        },
+        {
+          "date": "2026-12-20",
+          "value": 35.3
         }
       ],
-      "latestPercentile": 84.4
+      "latestPercentile": 31.4
     },
     {
       "kind": "RHR/HRV",
@@ -4892,9 +4900,13 @@
         {
           "date": "2026-12-19",
           "value": 1.3517
+        },
+        {
+          "date": "2026-12-20",
+          "value": 1.728
         }
       ],
-      "latestPercentile": 84.2
+      "latestPercentile": 33.0
     },
     {
       "kind": "Breathing",
@@ -6442,9 +6454,13 @@
         {
           "date": "2026-12-19",
           "value": 11.8
+        },
+        {
+          "date": "2026-12-20",
+          "value": 12.4
         }
       ],
-      "latestPercentile": 26.3
+      "latestPercentile": 8.7
     },
     {
       "kind": "BodyFat",
