@@ -49,7 +49,8 @@ Both `scripts/sync_google_calendar.py` and `desktop.html` parse `const events = 
   - Vitals (`renderHealthPanel`) deduplicate/average & sort points by ISO date before `centeredMA`, display `en-GB` badges in the header, and escape dynamic text with `escHtml()`.
 - **Coach Plan overlay (`coach-cap.js` + `coach-plan.json`):**
   - Do **not** duplicate Training Tilt workouts into `events`.
-  - `index.html` exposes `window.clawjcalActuals` (`runDistances`, `runElevations`, `runActivities`, `absStreaks`, `stretchStreaks`) so `coach-cap.js` can compute planned `X km` vs. actual Suunto run adherence (`✓` / `◐` / `✕`) on calendar tiles and inside the coach modal.
+  - `coach-cap.js` shows `🧢` on **today and future dates only** (`iso >= todayIso`; past days' caps disappear) and intentionally omits adherence badges (`✓` / `◐` / `✕` removed Dec 2026). Do not re-add adherence badges or past-day caps.
+  - Keep `window.clawjcalActuals =` in `index.html` (required by `scripts/update_run_distances.py`).
 - **PWA (`sw.js` + `manifest.webmanifest`):**
   - Keep relative `./` asset paths in `sw.js` (so localhost dev installs cleanly without `/calendar-view/` 404s).
   - Keep `media/*.mp3` excluded from precache and fetch caching.

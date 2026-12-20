@@ -1,4 +1,4 @@
-const CACHE_NAME = 'calendar-view-v5-clawjcal';
+const CACHE_NAME = 'calendar-view-v6-clawjcal';
 const ASSETS = [
   './',
   './index.html',
