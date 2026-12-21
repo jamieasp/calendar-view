@@ -464,12 +464,25 @@ def merge_run_history(
     """Merge retrieved Suunto data without losing history missing from its response."""
     distances = {**existing_distances, **retrieved_distances}
     elevations = {**existing_elevations, **retrieved_elevations}
-    retrieved_pace_days = {str(run.get("date")) for run in retrieved_paces if run.get("date")}
-    paces = [run for run in existing_paces if str(run.get("date")) not in retrieved_pace_days]
-    paces.extend(retrieved_paces)
     activities_by_id = {str(run.get("id")): run for run in existing_activities if run.get("id")}
     activities_by_id.update({str(run["id"]): run for run in retrieved_activities if run.get("id")})
     activities = sorted(activities_by_id.values(), key=lambda run: (int(run.get("startedAt") or 0), str(run.get("id"))))
+    # A fresh stream may omit an activity which was manually preserved in the
+    # embedded cache (for example an indoor/no-GPS session).  For every date
+    # returned by the stream, rebuild its daily totals from the merged
+    # activities so a later activity cannot overwrite an earlier one.
+    retrieved_days = {str(run.get("date")) for run in retrieved_activities if run.get("date")}
+    for day in retrieved_days:
+        day_runs = [run for run in activities if str(run.get("date")) == day]
+        total_km = sum(float(run.get("distance") or 0) for run in day_runs)
+        total_ascent = sum(float(run.get("elevation") or 0) for run in day_runs)
+        if total_km > 0:
+            distances[day] = math.floor(total_km + 0.5)
+        if total_ascent > 0:
+            elevations[day] = math.floor(total_ascent + 0.5)
+    # Build pace points from the merged activity list too, preserving any
+    # cached activity absent from a partial Suunto response.
+    paces = [{"date": run["date"], "pace": run["pace"]} for run in activities if run.get("date") and run.get("pace") is not None]
     return (
         dict(sorted(distances.items())),
         dict(sorted(elevations.items())),
