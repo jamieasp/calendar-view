@@ -1536,7 +1536,7 @@
       <div class="subnav-bar" role="tablist" aria-label="Chart sections">
         <button type="button" class="subnav-pill active" data-chart-filter="all" aria-pressed="true">All</button>
         <button type="button" class="subnav-pill" data-chart-filter="goals" aria-pressed="false">Goals</button>
-        <button type="button" class="subnav-pill" data-chart-filter="vitals" aria-pressed="false">Vitals</button>
+        <button type="button" class="subnav-pill" data-chart-filter="vitals" aria-pressed="false">Charts</button>
         <button type="button" class="subnav-pill" data-chart-filter="volume" aria-pressed="false">Volume</button>
         <button type="button" class="subnav-pill" data-chart-filter="profile" aria-pressed="false">Profile</button>
         <button type="button" class="subnav-pill" data-chart-filter="heatmaps" aria-pressed="false">Heatmaps</button>
@@ -1564,6 +1564,16 @@
             <p class="thousand-km-goal-factoid" id="thirty-vertical-factoid"></p>
           </div>
         </div>
+        <div class="viz-grid" style="margin-top:24px">
+          <div class="viz-card">
+            <div class="chart-header"><h2 id="distance-chart-title">Cumulative running distance</h2></div>
+            <svg id="distance-chart" class="distance-chart" viewBox="0 0 1500 700" role="img" aria-label="Cumulative running distance"></svg>
+          </div>
+          <div class="viz-card">
+            <div class="chart-header"><h2>Cumulative elevation gain</h2></div>
+            <svg id="elevation-chart" class="distance-chart" viewBox="0 0 1500 620" role="img" aria-label="Cumulative elevation gain"></svg>
+          </div>
+        </div>
       </div>
 
       <div class="charts-group" data-chart-group="vitals">
@@ -1573,14 +1583,6 @@
 
       <div class="charts-group" data-chart-group="volume">
         <div class="viz-grid">
-          <div class="viz-card">
-            <div class="chart-header"><h2 id="distance-chart-title">Cumulative running distance</h2></div>
-            <svg id="distance-chart" class="distance-chart" viewBox="0 0 1500 700" role="img" aria-label="Cumulative running distance"></svg>
-          </div>
-          <div class="viz-card">
-            <div class="chart-header"><h2>Cumulative elevation gain</h2></div>
-            <svg id="elevation-chart" class="distance-chart" viewBox="0 0 1500 620" role="img" aria-label="Cumulative elevation gain"></svg>
-          </div>
           <div class="viz-card">
             <div class="chart-header"><h2>Weekly running distance</h2></div>
             <svg id="weekly-distance-chart" class="distance-chart" viewBox="0 0 1500 620" role="group" aria-label="Weekly running distance totals" aria-describedby="weekly-distance-disclosure"></svg>
