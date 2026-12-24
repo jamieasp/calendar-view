@@ -976,6 +976,7 @@
     .chart-line { fill: none; stroke: #141518; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
     .chart-line.comparison-2025 { stroke: #85827a; stroke-width: 2.4; }
     .chart-line.comparison-2024 { stroke: #bab6ad; stroke-width: 2; }
+    .chart-line.comparison-2023 { stroke: #d5d1c8; stroke-width: 1.7; }
     .chart-leader { fill: none; stroke: #141518; stroke-width: 1.2; stroke-dasharray: 3 4; opacity: 0.48; vector-effect: non-scaling-stroke; }
     .chart-leader.tone-2025 { stroke: #85827a; }
     .chart-leader.tone-2024 { stroke: #bab6ad; }
@@ -1547,7 +1548,7 @@
         <div class="goal-cards">
           <div class="thousand-km-goal" id="thousand-km-goal" aria-label="Annual 1,000 km running goal">
             <p class="thousand-km-goal-kicker" id="thousand-km-kicker">2026 running goal</p>
-            <h3><span id="thousand-km-percent">0%</span> to 1,000 km</h3>
+            <h3><span id="thousand-km-percent">0%</span> to <span id="thousand-km-target">1,000</span> km</h3>
             <div class="thousand-km-goal-bar" role="progressbar" aria-label="Progress toward 1,000 km" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="0">
               <div class="thousand-km-goal-fill" id="thousand-km-goal-fill"></div>
             </div>
@@ -1556,7 +1557,7 @@
           </div>
           <div class="thousand-km-goal" id="thirty-vertical-goal" aria-label="Annual 30 vertical km running goal">
             <p class="thousand-km-goal-kicker" id="thirty-vertical-kicker">2026 elevation goal</p>
-            <h3><span id="thirty-vertical-percent">0%</span> to 30 vertical km</h3>
+            <h3><span id="thirty-vertical-percent">0%</span> to <span id="thirty-vertical-target">30</span> vertical km</h3>
             <div class="thousand-km-goal-bar" role="progressbar" aria-label="Progress toward 30 vertical km" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0">
               <div class="thousand-km-goal-fill" id="thirty-vertical-goal-fill"></div>
             </div>
@@ -9011,9 +9012,13 @@
       }
     }
 
+    function annualRunningGoals(goalYear) {
+      return goalYear === 2027 ? { distanceKm: 1500, elevationKm: 50 } : { distanceKm: 1000, elevationKm: 30 };
+    }
+
     function renderThousandKmGoal() {
       const goalYear = activeRunYear();
-      const target = 1000;
+      const target = annualRunningGoals(goalYear).distanceKm;
       const completed = Object.entries(runDistances)
         .filter(([date]) => date.startsWith(`${goalYear}-`))
         .reduce((sum, [, distance]) => sum + Number(distance || 0), 0);
@@ -9024,7 +9029,8 @@
       const kicker = document.getElementById("thousand-km-kicker");
       if (kicker) kicker.textContent = `${goalYear} running goal`;
       const card = document.getElementById("thousand-km-goal");
-      if (card) card.setAttribute("aria-label", `${goalYear} 1,000 kilometre running goal`);
+      if (card) card.setAttribute("aria-label", `${goalYear} ${target.toLocaleString("en-GB")} kilometre running goal`);
+      document.getElementById("thousand-km-target").textContent = target.toLocaleString("en-GB");
       document.getElementById("thousand-km-percent").textContent = `${rawPercent.toFixed(1)}%`;
       document.getElementById("thousand-km-done").textContent = fmt.format(completed);
       document.getElementById("thousand-km-left").textContent = fmt.format(remaining);
@@ -9042,6 +9048,7 @@
         if (dailyUnit) dailyUnit.textContent = "km/day needed";
       }
       const progress = card.querySelector('[role="progressbar"]');
+      progress.setAttribute("aria-valuemax", String(target));
       progress.setAttribute("aria-valuenow", completed.toFixed(1));
       progress.setAttribute("aria-valuetext", `${fmt.format(completed)} kilometres completed; ${fmt.format(remaining)} kilometres remaining; ${rawPercent.toFixed(1)} percent`);
       requestAnimationFrame(() => { document.getElementById("thousand-km-goal-fill").style.width = `${barPercent}%`; });
@@ -9050,7 +9057,8 @@
 
     function renderVerticalGoal() {
       const goalYear = activeRunYear();
-      const target = 30;
+      const goals = annualRunningGoals(goalYear);
+      const target = goals.elevationKm;
       const completed = Object.entries(runElevations)
         .filter(([date]) => date.startsWith(`${goalYear}-`))
         .reduce((sum, [, elevation]) => sum + Number(elevation || 0), 0) / 1000;
@@ -9062,7 +9070,8 @@
       const kicker = document.getElementById("thirty-vertical-kicker");
       if (kicker) kicker.textContent = `${goalYear} elevation goal`;
       const goal = document.getElementById("thirty-vertical-goal");
-      if (goal) goal.setAttribute("aria-label", `${goalYear} 30 vertical kilometre running goal`);
+      if (goal) goal.setAttribute("aria-label", `${goalYear} ${target} vertical kilometre running goal`);
+      document.getElementById("thirty-vertical-target").textContent = String(target);
       document.getElementById("thirty-vertical-percent").textContent = `${rawPercent.toFixed(1)}%`;
       document.getElementById("thirty-vertical-done").textContent = fmt.format(completed);
       document.getElementById("thirty-vertical-left").textContent = fmt.format(remaining);
@@ -9085,11 +9094,12 @@
       }
       document.getElementById("thirty-vertical-factoid").textContent = `That’s ${(completed / 8.849).toFixed(1)}× Everest (${(completed / 10).toFixed(1)}× jumbo jet cruising altitude).`;
       const progress = goal.querySelector('[role="progressbar"]');
+      progress.setAttribute("aria-valuemax", String(target));
       progress.setAttribute("aria-valuenow", completed.toFixed(2));
       progress.setAttribute("aria-valuetext", `${fmt.format(completed)} vertical kilometres completed; ${fmt.format(remaining)} kilometres remaining; ${rawPercent.toFixed(1)} percent`);
       requestAnimationFrame(() => { document.getElementById("thirty-vertical-goal-fill").style.width = `${barPercent}%`; });
       const distState = {
-        remaining: Math.max(0, 1000 - Object.entries(runDistances).filter(([d]) => d.startsWith(`${goalYear}-`)).reduce((s, [, v]) => s + Number(v || 0), 0)),
+        remaining: Math.max(0, goals.distanceKm - Object.entries(runDistances).filter(([d]) => d.startsWith(`${goalYear}-`)).reduce((s, [, v]) => s + Number(v || 0), 0)),
       };
       renderGoalFinaleNote(goalYear, daysLeft, distState.remaining, remaining);
     }
@@ -9103,8 +9113,10 @@
       const current = displayYear === year ? baseCurrent : cumulativeSeries(runDistances, displayYear);
       const prev1Year = displayYear - 1;
       const prev2Year = displayYear - 2;
+      const prev3Year = displayYear - 3;
       const comparison = cumulativeSeries(runDistanceSourceForYear(prev1Year), prev1Year);
       const comparison2024 = cumulativeSeries(runDistanceSourceForYear(prev2Year), prev2Year);
+      const comparison2023 = cumulativeSeries(runDistanceSourceForYear(prev3Year), prev3Year);
       if (!current.points.length) return;
 
       const width = 1500;
@@ -9113,7 +9125,8 @@
       const plotW = width - margin.left - margin.right;
       const plotH = height - margin.top - margin.bottom;
       const plotRight = width - margin.right;
-      const rawYMax = Math.max(1000, current.total, comparison.total, comparison2024.total);
+      const targetKm = annualRunningGoals(displayYear).distanceKm;
+      const rawYMax = Math.max(targetKm, current.total, comparison.total, comparison2024.total, comparison2023.total);
       const yTicks = niceTicks(0, rawYMax, 5).filter(tick => tick >= 0);
       const yMax = yTicks[yTicks.length - 1];
       const x = date => margin.left + dayOfYearFraction(date) * plotW;
@@ -9135,7 +9148,7 @@
       const targetX0 = margin.left;
       const targetY0 = y(0);
       const targetX1 = plotRight;
-      const targetY1 = y(1000);
+      const targetY1 = y(targetKm);
       const targetT = 0.56;
       const targetLabelX = targetX0 + (targetX1 - targetX0) * targetT;
       const targetLabelY = targetY0 + (targetY1 - targetY0) * targetT - 10;
@@ -9146,6 +9159,7 @@
         { pts: current.points, label: String(displayYear), value: `${current.total.toLocaleString("en-GB")} km`, tone: "", dotR: 5.5 },
         { pts: comparison.points, label: String(prev1Year), value: `${comparison.total.toLocaleString("en-GB")} km`, tone: "tone-2025", dotR: 4 },
         { pts: comparison2024.points, label: String(prev2Year), value: `${comparison2024.total.toLocaleString("en-GB")} km`, tone: "tone-2024", dotR: 4 },
+        { pts: comparison2023.points, label: String(prev3Year), value: `${comparison2023.total.toLocaleString("en-GB")} km`, tone: "tone-2024", dotR: 3.5 },
       ].filter(item => item.pts.length > 0).map(item => {
         const pt = item.pts[item.pts.length - 1];
         return { ...item, px: x(pt.date), py: y(pt.cumulative), desiredY: y(pt.cumulative) - 6 };
@@ -9169,10 +9183,11 @@
         <text class="chart-unit-label" x="${margin.left}" y="30" text-anchor="start">km</text>
         ${shadingNotes}
         <path class="chart-target" d="M${targetX0.toFixed(1)},${targetY0.toFixed(1)} L${targetX1.toFixed(1)},${targetY1.toFixed(1)}"></path>
+        ${comparison2023.points.length > 1 ? `<path class="chart-line comparison-2023" d="${linePath(comparison2023.points)}"></path>` : ""}
         ${comparison2024.points.length > 1 ? `<path class="chart-line comparison-2024" d="${linePath(comparison2024.points)}"></path>` : ""}
         ${comparison.points.length > 1 ? `<path class="chart-line comparison-2025" d="${linePath(comparison.points)}"></path>` : ""}
         <path class="chart-line" d="${linePath(current.points)}"></path>
-        <text class="chart-target-label" x="${targetLabelX.toFixed(1)}" y="${targetLabelY.toFixed(1)}" text-anchor="middle" transform="rotate(${targetAngle.toFixed(2)} ${targetLabelX.toFixed(1)} ${targetLabelY.toFixed(1)})">1,000 km target</text>
+        <text class="chart-target-label" x="${targetLabelX.toFixed(1)}" y="${targetLabelY.toFixed(1)}" text-anchor="middle" transform="rotate(${targetAngle.toFixed(2)} ${targetLabelX.toFixed(1)} ${targetLabelY.toFixed(1)})">${targetKm.toLocaleString("en-GB")} km target</text>
         ${endLabels}
       `;
     }
@@ -9186,8 +9201,10 @@
       const current = displayYear === year ? baseCurrent : cumulativeSeries(runElevations, displayYear);
       const prev1Year = displayYear - 1;
       const prev2Year = displayYear - 2;
+      const prev3Year = displayYear - 3;
       const comparison = cumulativeSeries(runElevationSourceForYear(prev1Year), prev1Year);
       const comparison2024 = cumulativeSeries(runElevationSourceForYear(prev2Year), prev2Year);
+      const comparison2023 = cumulativeSeries(runElevationSourceForYear(prev3Year), prev3Year);
       if (!current.points.length) return;
 
       const width = 1500;
@@ -9196,7 +9213,8 @@
       const plotW = width - margin.left - margin.right;
       const plotH = height - margin.top - margin.bottom;
       const plotRight = width - margin.right;
-      const rawYMax = Math.max(30000, current.total, comparison.total, comparison2024.total);
+      const targetMetres = annualRunningGoals(displayYear).elevationKm * 1000;
+      const rawYMax = Math.max(targetMetres, current.total, comparison.total, comparison2024.total, comparison2023.total);
       const yTicks = niceTicks(0, rawYMax, 5).filter(tick => tick >= 0);
       const yMax = yTicks[yTicks.length - 1];
       const x = date => margin.left + dayOfYearFraction(date) * plotW;
@@ -9207,7 +9225,7 @@
       const targetX0 = margin.left;
       const targetY0 = y(0);
       const targetX1 = plotRight;
-      const targetY1 = y(30000);
+      const targetY1 = y(targetMetres);
       const targetT = 0.34;
       const targetLabelX = targetX0 + (targetX1 - targetX0) * targetT;
       const targetLabelY = targetY0 + (targetY1 - targetY0) * targetT - 10;
@@ -9218,6 +9236,7 @@
         { pts: current.points, label: String(displayYear), value: `${Math.round(current.total).toLocaleString("en-GB")} m`, tone: "", dotR: 5.5 },
         { pts: comparison.points, label: String(prev1Year), value: `${Math.round(comparison.total).toLocaleString("en-GB")} m`, tone: "tone-2025", dotR: 4 },
         { pts: comparison2024.points, label: String(prev2Year), value: `${Math.round(comparison2024.total).toLocaleString("en-GB")} m`, tone: "tone-2024", dotR: 4 },
+        { pts: comparison2023.points, label: String(prev3Year), value: `${Math.round(comparison2023.total).toLocaleString("en-GB")} m`, tone: "tone-2024", dotR: 3.5 },
       ].filter(item => item.pts.length > 0).map(item => {
         const pt = item.pts[item.pts.length - 1];
         return { ...item, px: x(pt.date), py: y(pt.cumulative), desiredY: y(pt.cumulative) - 6 };
@@ -9239,10 +9258,11 @@
         <line class="chart-axis" x1="${margin.left}" y1="${margin.top}" x2="${margin.left}" y2="${height - margin.bottom}"></line>
         <text class="chart-unit-label" x="${margin.left}" y="30" text-anchor="start">metres climbed</text>
         <path class="chart-target" d="M${targetX0.toFixed(1)},${targetY0.toFixed(1)} L${targetX1.toFixed(1)},${targetY1.toFixed(1)}"></path>
+        ${comparison2023.points.length > 1 ? `<path class="chart-line comparison-2023" d="${linePath(comparison2023.points)}"></path>` : ""}
         ${comparison2024.points.length > 1 ? `<path class="chart-line comparison-2024" d="${linePath(comparison2024.points)}"></path>` : ""}
         ${comparison.points.length > 1 ? `<path class="chart-line comparison-2025" d="${linePath(comparison.points)}"></path>` : ""}
         <path class="chart-line" d="${linePath(current.points)}"></path>
-        <text class="chart-target-label" x="${targetLabelX.toFixed(1)}" y="${targetLabelY.toFixed(1)}" text-anchor="middle" transform="rotate(${targetAngle.toFixed(2)} ${targetLabelX.toFixed(1)} ${targetLabelY.toFixed(1)})">30,000 m target</text>
+        <text class="chart-target-label" x="${targetLabelX.toFixed(1)}" y="${targetLabelY.toFixed(1)}" text-anchor="middle" transform="rotate(${targetAngle.toFixed(2)} ${targetLabelX.toFixed(1)} ${targetLabelY.toFixed(1)})">${targetMetres.toLocaleString("en-GB")} m target</text>
         ${endLabels}
       `;
     }
