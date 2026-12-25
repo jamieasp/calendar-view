@@ -1,48 +1,7 @@
 {
- "updated": "2026-12-18T07:01:54Z",
+ "updated": "2026-12-24T23:50:10Z",
  "source": "Training Tilt — Matt Buck, Running Adventures",
  "days": {
-  "2026-12-18": [
-   {
-    "title": "Holiday starts - Thailand/Cambodia",
-    "detail": "Holiday",
-    "url": "https://runningadventures.trainingtiltapp.com/Membership/Dashboard/Member"
-   }
-  ],
-  "2026-12-19": [
-   {
-    "title": "Ankle/Calf/Achilles Strengthening",
-    "detail": "Calf raises both legs x 50\nCalf raises each leg x 20\nJump on the spot x 50\nJump on the spot each leg x 20\nJump left/right x 20 each leg\nJump forward/backwards x 20 each leg\nSquat x 20\nLunge x 10 each leg\nRoll calfs",
-    "url": "https://runningadventures.trainingtiltapp.com/Membership/Dashboard/Member"
-   },
-   {
-    "title": "21 km | Ultra pace",
-    "detail": "Ultra pace (preferably on trails - walk the hills)\nThis is a pace to aim for during long runs when training for your ultra. This pace is will seem slow as it basically takes into account the fact that you will be both running and walking. It's essentially a 'keep moving' pace and is more aimed at stopping you going too fast than anything else.",
-    "url": "https://runningadventures.trainingtiltapp.com/Membership/Dashboard/Member",
-    "rpe": 5
-   }
-  ],
-  "2026-12-21": [
-   {
-    "title": "10 km | Easy pace",
-    "detail": "Easy pace for distance.\nThis is exactly as it says, it should feel very easy, almost too easy. These runs are used as recovery runs or pre/post a big race or challenge.",
-    "url": "https://runningadventures.trainingtiltapp.com/Membership/Dashboard/Member",
-    "rpe": 3
-   }
-  ],
-  "2026-12-23": [
-   {
-    "title": "Functional Core",
-    "detail": "CLICK ON VIDEO TAB FOR DEMONSTRATION OF MOVEMENT.\n•Warm-Up:\n• World's Greatest Stretch – 4 per side, hold 10 seconds per position\n• Reverse Lunge with Knee Drive – 2 x 10 per leg\n•Main Set:\n1. Side Plank Hard (do Side Plank Easy if needed) – 2 x 45 seconds per side\n2. Plank – 3 x 45-second hold\n3. Dumbbell Under Core Move – 3 x 12 (can use any weight if you don't have a dumbbell)\n4. Romanian Deadlift – 3 x 10 (dumbbells or bodyweight)\n•Cool-Down:\n• Soleus Stretch – Hold 30 seconds per leg\n• Scorpion Stretch – 10 slow reps (5 per side)",
-    "url": "https://runningadventures.trainingtiltapp.com/Membership/Dashboard/Member"
-   },
-   {
-    "title": "10 km | Easy pace",
-    "detail": "Easy pace for distance.\nThis is exactly as it says, it should feel very easy, almost too easy. These runs are used as recovery runs or pre/post a big race or challenge.",
-    "url": "https://runningadventures.trainingtiltapp.com/Membership/Dashboard/Member",
-    "rpe": 3
-   }
-  ],
   "2026-12-26": [
    {
     "title": "21 km | Ultra pace",
@@ -60,6 +19,30 @@
    }
   ],
   "2026-12-31": [
+   {
+    "title": "5 km | Easy pace",
+    "detail": "Easy pace for distance.\nThis is exactly as it says, it should feel very easy, almost too easy. These runs are used as recovery runs or pre/post a big race or challenge.",
+    "url": "https://runningadventures.trainingtiltapp.com/Membership/Dashboard/Member",
+    "rpe": 3
+   }
+  ],
+  "2027-01-03": [
+   {
+    "title": "10 km | Easy pace",
+    "detail": "Easy pace for distance.\nThis is exactly as it says, it should feel very easy, almost too easy. These runs are used as recovery runs or pre/post a big race or challenge.",
+    "url": "https://runningadventures.trainingtiltapp.com/Membership/Dashboard/Member",
+    "rpe": 3
+   }
+  ],
+  "2027-01-04": [
+   {
+    "title": "5 km | Easy pace",
+    "detail": "Easy pace for distance.\nThis is exactly as it says, it should feel very easy, almost too easy. These runs are used as recovery runs or pre/post a big race or challenge.",
+    "url": "https://runningadventures.trainingtiltapp.com/Membership/Dashboard/Member",
+    "rpe": 3
+   }
+  ],
+  "2027-01-07": [
    {
     "title": "5 km | Easy pace",
     "detail": "Easy pace for distance.\nThis is exactly as it says, it should feel very easy, almost too easy. These runs are used as recovery runs or pre/post a big race or challenge.",
