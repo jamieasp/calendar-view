@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T07:00:56.913684+00:00",
+  "generatedAt": "2026-12-27T07:00:56.475750+00:00",
   "start": "2025-11-01",
   "eventMarkers": [
     {
@@ -1725,9 +1725,13 @@
         {
           "date": "2026-12-26",
           "value": 65.0
+        },
+        {
+          "date": "2026-12-27",
+          "value": 67.0
         }
       ],
-      "latestPercentile": 10.1
+      "latestPercentile": 4.3
     },
     {
       "kind": "HRV",
@@ -3387,9 +3391,13 @@
         {
           "date": "2026-12-26",
           "value": 21.3
+        },
+        {
+          "date": "2026-12-27",
+          "value": 9.4
         }
       ],
-      "latestPercentile": 1.7
+      "latestPercentile": 0.0
     },
     {
       "kind": "RHR/HRV",
@@ -4977,9 +4985,13 @@
         {
           "date": "2026-12-26",
           "value": 3.0516
+        },
+        {
+          "date": "2026-12-27",
+          "value": 7.1277
         }
       ],
-      "latestPercentile": 1.5
+      "latestPercentile": 0.0
     },
     {
       "kind": "Breathing",
@@ -6555,6 +6567,10 @@
         {
           "date": "2026-12-26",
           "value": 14.4
+        },
+        {
+          "date": "2026-12-27",
+          "value": 16.2
         }
       ],
       "latestPercentile": 0.0
