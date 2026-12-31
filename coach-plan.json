@@ -1,15 +1,7 @@
 {
- "updated": "2026-12-27T23:57:31Z",
+ "updated": "2026-12-30T23:53:44Z",
  "source": "Training Tilt — Matt Buck, Running Adventures",
  "days": {
-  "2026-12-29": [
-   {
-    "title": "5 km | Easy pace",
-    "detail": "Easy pace for distance.\nThis is exactly as it says, it should feel very easy, almost too easy. These runs are used as recovery runs or pre/post a big race or challenge.",
-    "url": "https://runningadventures.trainingtiltapp.com/Membership/Dashboard/Member",
-    "rpe": 3
-   }
-  ],
   "2026-12-31": [
    {
     "title": "5 km | Easy pace",
@@ -50,6 +42,21 @@
    }
   ],
   "2027-01-11": [
+   {
+    "title": "5 km | Easy pace",
+    "detail": "Easy pace for distance.\nThis is exactly as it says, it should feel very easy, almost too easy. These runs are used as recovery runs or pre/post a big race or challenge.",
+    "url": "https://runningadventures.trainingtiltapp.com/Membership/Dashboard/Member",
+    "rpe": 3
+   }
+  ],
+  "2027-01-13": [
+   {
+    "title": "Core Stability",
+    "detail": "",
+    "url": "https://runningadventures.trainingtiltapp.com/Membership/Dashboard/Member"
+   }
+  ],
+  "2027-01-14": [
    {
     "title": "5 km | Easy pace",
     "detail": "Easy pace for distance.\nThis is exactly as it says, it should feel very easy, almost too easy. These runs are used as recovery runs or pre/post a big race or challenge.",
