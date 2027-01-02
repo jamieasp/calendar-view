@@ -8736,9 +8736,7 @@
     }
     function activeRunYear() {
       const nowY = today.getFullYear();
-      if (nowY <= 2026) return 2026;
-      const hasNow = Object.entries(runDistances).some(([iso, km]) => iso.startsWith(`${nowY}-`) && Number(km) > 0);
-      return hasNow ? nowY : 2026;
+      return nowY <= 2026 ? 2026 : nowY;
     }
     function yearSpanDays(y) {
       return Math.round((new Date(`${y}-12-31T12:00:00`) - new Date(`${y}-01-01T12:00:00`)) / 86400000);
@@ -10489,11 +10487,12 @@
       const goalYear = activeRunYear();
       const goalDist = Object.values(filterMapByYear(runDistances, goalYear)).reduce((s, v) => s + Number(v || 0), 0);
       const goalElevM = Object.values(filterMapByYear(runElevations, goalYear)).reduce((s, v) => s + Number(v || 0), 0);
-      const distPct = Math.min(100, (goalDist / 1000) * 100);
-      const remKm = Math.max(0, 1000 - goalDist);
+      const goalTargets = annualRunningGoals(goalYear);
+      const distPct = Math.min(100, (goalDist / goalTargets.distanceKm) * 100);
+      const remKm = Math.max(0, goalTargets.distanceKm - goalDist);
       const goalSub = remKm > 0
-        ? `${remKm.toFixed(1).replace(/\.0$/, "")} km & ${Math.max(0, Math.round(30000 - goalElevM)).toLocaleString("en-GB")} m left`
-        : `1,000 km smashed! · ${(goalElevM / 1000).toFixed(1)}k m vert`;
+        ? `${remKm.toFixed(1).replace(/\.0$/, "")} km & ${Math.max(0, Math.round(goalTargets.elevationKm * 1000 - goalElevM)).toLocaleString("en-GB")} m left`
+        : `${goalTargets.distanceKm.toLocaleString("en-GB")} km smashed! · ${(goalElevM / 1000).toFixed(1)}k m vert`;
 
       const latestStretchKey = Object.keys(stretchStreaks).sort().pop();
       const latestAbsKey = Object.keys(absStreaks).sort().pop();
@@ -10516,8 +10515,8 @@
           <div class="strip-sub">${escHtml(raceSub)}</div>
         </button>
         <button type="button" class="strip-card" data-strip-action="goals">
-          <div class="strip-kicker"><span>${goalYear} Goal</span><span>${((goalDist / 1000) * 100).toFixed(1)}%</span></div>
-          <div class="strip-value">${goalDist.toFixed(1).replace(/\.0$/, "")} <span class="dim">/ 1,000 km</span></div>
+          <div class="strip-kicker"><span>${goalYear} Goal</span><span>${((goalDist / goalTargets.distanceKm) * 100).toFixed(1)}%</span></div>
+          <div class="strip-value">${goalDist.toFixed(1).replace(/\.0$/, "")} <span class="dim">/ ${goalTargets.distanceKm.toLocaleString("en-GB")} km</span></div>
           <div class="strip-mini-bar"><div class="strip-mini-fill" style="width:${distPct.toFixed(1)}%"></div></div>
           <div class="strip-sub">${escHtml(goalSub)}</div>
         </button>
