@@ -963,6 +963,7 @@
     .heatmap-cell.level-4 { fill: #141518; }
     .heatmap-cell.stretch-done { fill: #e6d400; }
     .heatmap-cell.strength-done { fill: #16857a; }
+    .heatmap-cell.contrast-done { fill: #e4572e; }
     .heatmap-cell.bedtime-0 { fill: rgba(20, 21, 24, 0.06); }
     .heatmap-cell.bedtime-1 { fill: #b8dcff; }
     .heatmap-cell.bedtime-2 { fill: #6fb0eb; }
@@ -1665,6 +1666,13 @@
             <div class="heatmap-scroll"><svg id="strength-heatmap" class="heatmap-svg" viewBox="0 0 1500 248" role="img" aria-label="Strength consistency heatmap"></svg></div>
             <div class="chart-legend" id="strength-heatmap-legend"></div>
             <p class="chart-readout is-muted" id="strength-heatmap-readout" aria-live="polite">Tap a day for details.</p>
+          </div>
+          <div class="viz-card">
+            <div class="chart-header"><h2>Contrast therapy heatmap</h2></div>
+            <div class="heatmap-filters" id="contrast-heatmap-filters" hidden></div>
+            <div class="heatmap-scroll"><svg id="contrast-heatmap" class="heatmap-svg" viewBox="0 0 1500 248" role="img" aria-label="Contrast therapy consistency heatmap"></svg></div>
+            <div class="chart-legend" id="contrast-heatmap-legend"></div>
+            <p class="chart-readout is-muted" id="contrast-heatmap-readout" aria-live="polite">Tap a day for details.</p>
           </div>
           <div class="viz-card">
             <div class="chart-header"><h2>Bedtime heatmap</h2></div>
@@ -8138,6 +8146,13 @@
     const pressupLog = {
     };
 
+    const contrastSessions = {
+          "2026-11-19": 65,
+          "2026-12-07": 65,
+          "2026-12-31": 57,
+          "2027-01-01": 58
+    };
+
     const absStreaks = {
           "2026-04-14": 1,
           "2026-04-23": 1,
@@ -8460,6 +8475,7 @@
       runActivities,
       absStreaks,
       stretchStreaks,
+      contrastSessions,
     });
 
     const year = 2026;
@@ -8503,6 +8519,7 @@
     let elevationHeatmapYearFilter = String(year);
     let stretchHeatmapYearFilter = String(year);
     let strengthHeatmapYearFilter = String(year);
+    let contrastHeatmapYearFilter = String(year);
     let bedtimeHeatmapYearFilter = String(year);
     let runProfileMode = "scatter";
     let runProfileYearFilter = "all";
@@ -10149,6 +10166,7 @@
       syncYearFilterPills("strength-heatmap-filters", "data-strength-heatmap-year", years, strengthHeatmapYearFilter, val => {
         strengthHeatmapYearFilter = val;
         renderStrengthHeatmap();
+    renderContrastHeatmap();
       }, { hideIfSingle: true });
       const selectedYear = Number(strengthHeatmapYearFilter || activeRunYear());
       renderYearHeatmap("strength-heatmap", selectedYear, absStreaks, {
@@ -10158,6 +10176,23 @@
       renderChartLegend("strength-heatmap-legend", [
         { label: "None", color: "rgba(235, 232, 225, 0.88)" },
         { label: "Strength / abs", color: "#2a9d8f" },
+      ]);
+    }
+    function renderContrastHeatmap() {
+      const years = yearsInMap(contrastSessions, [activeRunYear()]);
+      if (!years.includes(Number(contrastHeatmapYearFilter))) contrastHeatmapYearFilter = String(years[years.length - 1]);
+      syncYearFilterPills("contrast-heatmap-filters", "data-contrast-heatmap-year", years, contrastHeatmapYearFilter, val => {
+        contrastHeatmapYearFilter = val;
+        renderContrastHeatmap();
+      }, { hideIfSingle: true });
+      const selectedYear = Number(contrastHeatmapYearFilter || activeRunYear());
+      renderYearHeatmap("contrast-heatmap", selectedYear, contrastSessions, {
+        classForValue: value => value ? "heatmap-cell contrast-done" : "heatmap-cell level-0",
+        labelForValue: (value, iso, pretty) => value ? `${pretty}: contrast therapy (${value} min)` : `${pretty}: no contrast therapy logged`,
+      });
+      renderChartLegend("contrast-heatmap-legend", [
+        { label: "None", color: "rgba(235, 232, 225, 0.88)" },
+        { label: "Contrast therapy", color: "#e4572e" },
       ]);
     }
     function renderBedtimeHeatmap() {
@@ -10339,6 +10374,7 @@
           const runDistance = runDistances[iso];
           const stretchStreak = stretchStreaks[iso];
           const absStreak = absStreaks[iso];
+          const contrastMins = contrastSessions[iso];
           const w = weekIndex(date, firstMonth);
           const col = mondayFirstOffset(date);
           const row = w + 1;
@@ -10387,7 +10423,8 @@
           const stretchLabel = stretchStreak ? `<span class="stretch-streak" title="Stretch streak">🧘${isFinalStretchDay ? stretchStreak : ""}</span>` : "";
           const isFinalAbsDay = absStreak && !absStreaks[nextIso];
           const absLabel = absStreak ? `<span class="abs-streak" title="Strength/abs streak">💪${isFinalAbsDay ? absStreak : ""}</span>` : "";
-          const streakRow = (stretchLabel || absLabel) ? `<div class="streak-row">${stretchLabel}${absLabel}</div>` : "";
+          const contrastLabel = contrastMins ? `<span class="contrast-streak" title="Contrast therapy: ${contrastMins} min">🧖</span>` : "";
+          const streakRow = (stretchLabel || absLabel || contrastLabel) ? `<div class="streak-row">${stretchLabel}${absLabel}${contrastLabel}</div>` : "";
           const puScore = Math.max(Number(pressupLog[iso] || 0), Number(localPressups[iso] || 0));
           const puLabel = puScore ? `<span class="pressup-score" title="Press-up ladder: set ${puScore}">⬆${puScore}</span>` : "";
           cell.innerHTML = `<div class="date-row"><span class="date-number">${day}</span></div><div class="event-stack">${stackParts.join("")}</div>${runLabel}${streakRow}${puLabel}`;
@@ -10558,6 +10595,7 @@
       const chips = [];
       if (stretchStreaks[iso]) chips.push(`🧘 Stretch #${stretchStreaks[iso]}`);
       if (absStreaks[iso]) chips.push(`💪 Strength #${absStreaks[iso]}`);
+      if (contrastSessions[iso]) chips.push(`🧖 Contrast therapy ${contrastSessions[iso]} min`);
       if (bedtimeLabels[iso]) chips.push(`🌙 Bedtime ${bedtimeLabels[iso]}`);
       if (pressupLog[iso]) chips.push(`⬆ Press-ups ${pressupLog[iso]}`);
       if (chips.length) {
